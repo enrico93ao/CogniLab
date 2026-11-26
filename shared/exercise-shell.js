@@ -33,7 +33,42 @@
     direct.target = '_blank'; direct.rel = 'noopener'; direct.hidden = false;
     frame.title = exercise.title;
     const timeout = setTimeout(() => showError('Il caricamento sta richiedendo più tempo del previsto. Puoi aprire l’esercizio a schermo intero dal collegamento qui sopra.'), 15000);
-    frame.addEventListener('load', () => { clearTimeout(timeout); frame.classList.add('loaded'); error.hidden = true; });
+    function returnToDashboard(event) {
+      event?.preventDefault();
+      window.tornaAllaDashboard({preventDefault(){}});
+    }
+    frame.addEventListener('load', () => {
+      clearTimeout(timeout);
+      try {
+        const loaded = new URL(frame.contentWindow.location.href);
+        const dashboard = new URL('esercizi.html', location.href);
+        const shell = new URL('esercizio.html', location.href);
+        // Legacy exercises may navigate their own window after finishing.
+        // Promote that navigation rather than rendering another gym inside it.
+        if (loaded.origin === dashboard.origin && loaded.pathname === dashboard.pathname) {
+          frame.hidden = true;
+          if (loaded.searchParams.get('feedback') === '1') window.terminaSessioneGlobale();
+          else returnToDashboard();
+          return;
+        }
+        if (loaded.origin === shell.origin && loaded.pathname === shell.pathname && resolveFile(loaded.searchParams.get('file'))) {
+          frame.hidden = true;
+          location.replace(loaded.href);
+          return;
+        }
+        frame.contentDocument?.addEventListener('click', event => {
+          if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          const link = event.target.closest('a[href]');
+          if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+          const href = new URL(link.href, loaded.href);
+          if (href.origin === dashboard.origin && href.pathname === dashboard.pathname) {
+            if (href.searchParams.get('feedback') === '1') { event.preventDefault(); window.terminaSessioneGlobale(); }
+            else returnToDashboard(event);
+          }
+        });
+      } catch { /* An access redirect may temporarily have a different origin. */ }
+      frame.classList.add('loaded'); error.hidden = true;
+    });
     frame.addEventListener('error', () => { clearTimeout(timeout); showError('Impossibile caricare l’esercizio. Torna alla dashboard e riprova.'); });
     // Same-origin, catalog-only targets; no arbitrary remote iframe URLs.
     frame.src = direct.getAttribute('href') + (new URLSearchParams(location.search).has('configure')?'?configure=1':'');
