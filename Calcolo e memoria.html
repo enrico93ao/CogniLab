@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Esercizio di Stimolazione Cognitiva</title>
+    <title>Calcolo e memoria | CogniLab</title>
     <link rel="stylesheet" href="assets/vendor/exercise-utilities-3.4.17.css?v=assets31">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
@@ -28,10 +28,10 @@
     </style>
 <link rel="stylesheet" href="shared/cognilab.css">
 <script src="shared/interface.js" defer></script>
-<script>window.CogniLabExercise={"id":"calcolo-memoria","title":"Calcolo e memoria","category":"Memoria","setup":"screen-menu,screen-start"};</script>
+<script>window.CogniLabExercise={"id":"calcolo-memoria","title":"Calcolo e memoria","category":"Memoria","setup":"screen-menu,screen-start","version":"2.0.0","stimulusVersion":"calculation7"};</script>
 <script src="shared/exercise-runtime.js?v=copy44"></script>
-<link rel="stylesheet" href="shared/signed-keypad.css"><script src="shared/signed-keypad.js" defer></script></head>
-<body data-cognilab="exercise" class="flex items-center justify-center min-h-screen p-4">
+<link rel="stylesheet" href="shared/signed-keypad.css"><script src="shared/signed-keypad.js" defer></script><script src="shared/task-clock.js?v=ux12"></script><link rel="stylesheet" href="shared/task-viewport.css?v=ux7"><script src="shared/task-viewport.js?v=ux7" defer></script><link rel="stylesheet" href="shared/assist-controls.css?v=ux12"><script src="shared/assist-controls.js?v=ux7" defer></script><link rel="stylesheet" href="shared/menu-controls.css?v=controls6"><script src="shared/menu-controls.js?v=controls6" defer></script></head>
+<body data-calculation-layout="true" data-cognilab="exercise" class="flex items-center justify-center min-h-screen p-4">
 
     <div id="game-container" class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
         <!-- Header -->
@@ -52,11 +52,11 @@
             <h2 class="text-xl font-semibold text-slate-800 mb-4">Istruzioni</h2>
             <div class="text-slate-600 mb-8 text-left space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-100 text-sm">
                 <p>• <b>Calcolo Mentale:</b> Applica l'operazione al risultato precedente (che sparisce).</p>
-                <p>• <b>Memoria:</b> Ogni 4 calcoli apparirà una parola per 3 secondi.</p>
+                <p>• <b>Memoria:</b> Una parola da ricordare compare ogni 5, 4 o 3 risposte, secondo il livello.</p>
                 <p>• <b>Aiuto:</b> Al secondo errore apparirà un suggerimento sul numero base.</p>
-                <p>• <b>Durata:</b> 60 secondi totali.</p>
+                <p>• <b>Durata:</b> Scegli da 1 a 4 minuti di calcolo. La presentazione delle parole e il richiamo finale sono esclusi dal timer.</p>
             </div>
-            <button onclick="startGame()" class="w-full py-4 bg-slate-900 hover:bg-black text-white font-bold rounded-2xl transition-all shadow-lg transform active:scale-95">
+            <div class="math-config"><label>Difficoltà<select id="math-level"><option value="base">Base · ±1–4, numero precedente visibile</option><option value="intermedio" selected>Intermedio · ±1–9, numero da ricordare</option><option value="avanzato">Avanzato · ±2–15 e ×2/×3</option></select></label><label>Durata dei calcoli<select id="math-duration"><option value="60">1 minuto</option><option value="120">2 minuti</option><option value="180">3 minuti</option><option value="240">4 minuti</option></select></label></div><button id="math-start" onclick="startGame()" class="w-full py-4 bg-slate-900 hover:bg-black text-white font-bold rounded-2xl transition-all shadow-lg transform active:scale-95">
                 INIZIA ORA
             </button>
         </div>
@@ -82,7 +82,7 @@
                 <input type="number" id="answer-input" data-signed-keypad class="w-full p-5 text-4xl text-center bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-slate-900 focus:ring-0 focus:outline-none transition-all placeholder-slate-300" placeholder="?" autocomplete="off" inputmode="numeric">
                 
                 <button id="submit-btn" onclick="checkAnswer()" class="mt-6 w-full py-4 bg-slate-900 text-white font-bold rounded-2xl hover:bg-black transition-all shadow-md">
-                    CONFERMA
+                    CONTROLLA
                 </button>
             </div>
 
@@ -137,6 +137,8 @@
             "MANO", "PIEDE", "VOCE", "OBLO", "ISOLA", "PONTE", "PORTA", "QUADRO", "SEDIA", "VETRO"
         ];
         
+        const mathClock=new window.CogniLabTaskClock();
+        let mathLevel="intermedio",sessionSeconds=60,wordEvery=4,wordMs=3000,answerLocked=false,mathTimedOut=false,mathPhase="setup";
         let availableWords = [];
         let currentResult = 0;
         let operationsCount = 0;
@@ -166,10 +168,11 @@
         function startGame() {
  window.CogniLabRun?.begin(typeof arguments === "undefined" ? null : arguments[0]);
 
+ mathClock.reset();mathTimedOut=false;mathPhase="calculation";answerLocked=false;mathLevel=document.getElementById("math-level").value;sessionSeconds=Number(document.getElementById("math-duration").value);wordEvery=mathLevel==="base"?5:mathLevel==="avanzato"?3:4;wordMs=mathLevel==="base"?4000:mathLevel==="avanzato"?2500:3000;window.scrollTo(0,0);
  window.cogMathAttempts=0;
             availableWords = shuffleArray([...masterWordsList]);
             currentResult = Math.floor(Math.random() * 10) + 5; 
-            timeLeft = 60;
+            timeLeft = sessionSeconds;
             operationsCount = 0;
             correctAnswers = 0;
             consecutiveErrors = 0;
@@ -179,12 +182,12 @@
             showScreen('game');
             generateOperation(true);
             
-            if (timerInterval) clearInterval(timerInterval);
+            if (timerInterval) mathClock.clearInterval(timerInterval);
             startTimer();
             
             const input = document.getElementById('answer-input');
             input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); } };
-            setTimeout(() => input.focus(), 300);
+            input.disabled=false;input.inputMode='none';input.addEventListener('input',autoAnswer);document.getElementById('timer').innerText=timeLeft+'s';
         }
 
         function resetAndStart() {
@@ -192,14 +195,14 @@
         }
 
         function startTimer() {
-            timerInterval = setInterval(() => {
+            timerInterval = mathClock.setInterval(() => {
                 if (isWordPhase) return;
                 timeLeft--;
                 document.getElementById('timer').innerText = timeLeft + 's';
-                document.getElementById('timer-bar').style.width = (timeLeft / 60 * 100) + '%';
+                document.getElementById('timer-bar').style.width = (timeLeft / sessionSeconds * 100) + '%';
                 if (timeLeft <= 0) { 
-                    clearInterval(timerInterval); 
-                    endGame(); 
+                    mathClock.clearInterval(timerInterval); 
+                    mathTimedOut=true;endGame(); 
                 }
             }, 1000);
         }
@@ -216,21 +219,24 @@
                 return;
             }
 
-            const types = ['+', '-'];
+            const types = mathLevel==='avanzato'&&Math.abs(currentResult)<=60?['+','-','×']:['+','-'];
             let type = types[Math.floor(Math.random() * types.length)];
-            let val = Math.floor(Math.random() * 9) + 1;
+            let val = mathLevel==='base'?Math.floor(Math.random()*4)+1:mathLevel==='avanzato'?Math.floor(Math.random()*14)+2:Math.floor(Math.random()*9)+1;
+            if(type==='×')val=Math.random()<.5?2:3;
             
-            if (type === '-' && val >= currentResult) val = Math.floor(currentResult / 2) + 1;
+            if (mathLevel!=='avanzato' && type === '-' && val >= currentResult) val = Math.floor(currentResult / 2) + 1;
             if (val === 0) val = 1;
 
             document.getElementById('operation-display').innerText = `${type}${val}`;
-            currentTargetResult = (type === '+') ? currentResult + val : currentResult - val;
+            currentTargetResult = type==='×'?currentResult*val:type==='+'?currentResult+val:currentResult-val;
+            if(mathLevel==='base')showHint();
         }
 
+        function autoAnswer(){const input=document.getElementById('answer-input');if(/^[+-]?\d+$/.test(input.value)&&Number(input.value)===currentTargetResult)checkAnswer();}
         function checkAnswer() {
-            if (isWordPhase || timeLeft <= 0) return;
+            if (mathPhase!=='calculation'||mathClock.paused||answerLocked||isWordPhase || timeLeft <= 0) return;
             const input = document.getElementById('answer-input');
-            const userVal = parseInt(input.value);
+            const userVal = /^[+-]?\d+$/.test(input.value)?Number(input.value):NaN;
  if(!Number.isFinite(userVal))return;
  window.cogMathAttempts++;
 
@@ -239,7 +245,7 @@
                 operationsCount++;
                 currentResult = currentTargetResult;
                 showFeedback(true);
-                if (operationsCount % 4 === 0) showWord(); else generateOperation();
+                answerLocked=true;input.disabled=true;mathClock.setTimeout(()=>{if(mathPhase!=='calculation')return;answerLocked=false;input.disabled=false;if(operationsCount % wordEvery === 0)showWord();else generateOperation();},450);
             } else {
                 consecutiveErrors++;window.CogniLabAudio?.feedback(false);
                 showFeedback(false);
@@ -262,7 +268,7 @@
             const msg = document.getElementById('feedback-msg');
             msg.innerText = correct ? "Corretto!" : "Riprova...";
             msg.className = `text-sm font-bold uppercase tracking-wider transition-opacity duration-300 opacity-100 ${correct ? 'text-green-500' : 'text-red-500'}`;
-            setTimeout(() => msg.classList.add('opacity-0'), 1000);
+            mathClock.setTimeout(() => msg.classList.add('opacity-0'), 1000);
         }
 
         function showWord() {
@@ -279,27 +285,29 @@
             circle.style.transition = 'none';
             circle.style.strokeDashoffset = '213.6';
             
-            setTimeout(() => {
-                circle.style.transition = 'stroke-dashoffset 3s linear';
+            mathClock.setTimeout(() => {
+                circle.style.transition = 'stroke-dashoffset '+wordMs+'ms linear';
                 circle.style.strokeDashoffset = '0';
             }, 50);
             
-            setTimeout(() => { closeWordOverlay(); }, 3050);
+            mathClock.setTimeout(() => { closeWordOverlay(); }, wordMs);
         }
 
         function closeWordOverlay() {
             document.getElementById('word-overlay').classList.add('hidden');
             isWordPhase = false;
             generateOperation();
-            document.getElementById('answer-input').focus();
+            document.getElementById('answer-input').focus({preventScroll:true});
         }
 
-        function endGame() { 
-            showScreen('recall'); 
+        function endGame() {
+            if(mathPhase!=='calculation')return;mathPhase='recall';mathClock.cancelAll();document.getElementById('word-overlay').classList.add('hidden');
+            showScreen('recall');window.scrollTo(0,0); 
             document.getElementById('recall-text').value = '';
         }
 
         function showFinalResults() {
+            if(mathPhase!=='recall')return;mathPhase='results';
             const recallText = document.getElementById('recall-text').value.toUpperCase();
             // Regex più robusta per separare le parole
             const recalledWords = recallText.split(/[\s,.;\n]+/).filter(w => w.length > 1).map(w => w.trim());
@@ -326,17 +334,20 @@
                 intrusions.forEach(word => {
                     const d = document.createElement('div');
                     d.className = "p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 italic text-sm flex justify-between items-center";
-                    d.innerHTML = `<span>${word}</span><span class="text-[9px] font-bold">NON PRESENTE</span>`;
+                    d.textContent=word+' · NON PRESENTE';
                     comparisonArea.appendChild(d);
                 });
             }
 
             document.getElementById('stat-math').innerText = correctAnswers;
-            document.getElementById('stat-words').innerText = foundCount + '/' + storedWords.length;
+            document.getElementById('stat-words').innerText = !mathTimedOut&&recallText.trim()===''?'Non svolto':foundCount + '/' + storedWords.length;
+            if(!mathTimedOut&&recallText.trim()===''){comparisonArea.replaceChildren();const note=document.createElement('p');note.textContent='Prova interrotta prima del richiamo libero delle parole.';comparisonArea.append(note);}
             showScreen('results');
 
- window.CogniLabRun?.complete({correct:window.CogniLabRun.measure(()=>(correctAnswers)),total:window.CogniLabRun.measure(()=>(window.cogMathAttempts)),errors:window.CogniLabRun.measure(()=>(window.cogMathAttempts-correctAnswers)),score:window.CogniLabRun.measure(()=>(correctAnswers))});
+ window.CogniLabRun?.[mathTimedOut?'complete':'interrupt']({correct:window.CogniLabRun.measure(()=>(correctAnswers)),total:window.CogniLabRun.measure(()=>(window.cogMathAttempts)),errors:window.CogniLabRun.measure(()=>(window.cogMathAttempts-correctAnswers)),score:window.CogniLabRun.measure(()=>(correctAnswers))});
 }
+        window.CogniLabAssist={isRunning:()=>mathPhase==='calculation'||mathPhase==='recall',pause:()=>mathClock.pause(),resume:()=>mathClock.resume(),instruction:()=> 'Applica l’operazione al risultato precedente. La risposta corretta passa automaticamente. Ricorda le parole che compaiono e scrivile alla fine.',finish:()=>{if(mathPhase==='calculation'){endGame();showFinalResults();}else if(mathPhase==='recall')showFinalResults();}};
+        window.addEventListener('pagehide',()=>{mathPhase='left';mathClock.cancelAll();});
     </script>
 </body>
 </html>

@@ -10,6 +10,9 @@ export const areas=[
 ];
 // Descriptions are written from the current task instructions, not clinical outcome claims.
 export const descriptions={
+"matrici-logiche":["Osserva le figure nella griglia. Cerca che cosa cambia lungo le righe e le colonne e scegli la figura mancante.", "Problemi originali, tre livelli e passaggio automatico dopo la risposta corretta. Non è un test standardizzato."],
+"serie-figure":["Osserva le figure da sinistra a destra. Cerca la regola che le collega e scegli la figura che viene dopo.", "Problemi originali, tre livelli e passaggio automatico dopo la risposta corretta. Non è un test standardizzato."],
+
 "denominazione-visiva":["Guarda l’immagine e prova a dire il nome. Se ti serve, chiedi un indizio. Il nome resta nascosto finché non scegli di mostrarlo.", "Caratteri grandi, tre livelli e registrazione dei tentativi dichiarati, senza valutazione automatica della produzione orale."],
 "lettura-parole-nonparole":["Leggi ad alta voce ciò che compare. Le non parole sono sequenze inventate: non hanno un significato. Puoi chiedere un modello sonoro per le parole.", "Caratteri grandi, tre livelli e registrazione dei tentativi dichiarati, senza valutazione automatica della produzione orale."],
 "lettura-frasi":["Leggi la frase ad alta voce, con calma. Puoi evidenziare un gruppo di parole alla volta o ascoltare un modello.", "Caratteri grandi, tre livelli e registrazione dei tentativi dichiarati, senza valutazione automatica della produzione orale."],

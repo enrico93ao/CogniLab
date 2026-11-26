@@ -30,16 +30,16 @@ const count=piano?8:16,host=el('music-keys');
 for(let i=0;i<count;i++){
  const key=document.createElement('button');key.type='button';key.className=piano?'piano-key':'garden-cell';
  key.setAttribute('aria-label',piano?NOTES[i]+' · tasto '+(i+1):'Casella '+(i+1));
- const name=document.createElement('span');name.textContent=piano?NOTES[i]:String(i+1);key.append(name);
+ const name=document.createElement('span');name.textContent=piano?NOTES[i]:'';key.append(name);
  if(piano){const n=document.createElement('span');n.className='key-number';n.textContent=i+1;key.append(n);}
- key.onclick=()=>press(i);host.append(key);keys.push(key);
+ key.addEventListener('pointerdown',event=>{if(!piano&&event.isPrimary!==false&&(event.button===0||event.button===undefined)){event.preventDefault();press(i);}});key.onclick=event=>{if(piano||!event||event.detail===0)press(i);};host.append(key);keys.push(key);
 }
 if(piano)for(const edge of [1,2,4,5,6]){const black=document.createElement('span');black.className='piano-black';black.style.left=(edge*12.5)+'%';black.setAttribute('aria-hidden','true');host.append(black);}
 function tick(){const seconds=Math.max(0,Math.ceil((deadline-taskClock.now())/1000));el('music-time').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');el('music-progress').style.width=(seconds/(Number(el('music-duration').value)*60)*100)+'%';if(!seconds)finish();}
 el('music-start').onclick=()=>{
  if(playing)return;taskClock.reset();window.CogniLabRun.begin();
  try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});}catch{el('audio-note').hidden=false;}
- generation++;playing=true;accepting=false;phrase=[];length=piano?1:Number(el('music-level').value);stats={completed:0,roundsStarted:0,maxSpan:0,firstTry:0,correctNotes:0,errors:0};
+ if(!piano){const style=el('music-style')?.value||'plain';host.dataset.style=style;const symbols=['●','▲','■','◆','★','✚','☀','☾','♥','♣','✿','⬟','⌂','⊙','≋','☂'];keys.forEach((key,i)=>{key.firstElementChild.textContent=style==='symbols'?symbols[i]:'';key.style.setProperty('--cell-color','hsl('+(i*137.508%360)+' 55% 82%)');});}window.scrollTo(0,0);generation++;playing=true;accepting=false;phrase=[];length=piano?1:Number(el('music-level').value);stats={completed:0,roundsStarted:0,maxSpan:0,firstTry:0,correctNotes:0,errors:0};
  deadline=taskClock.now()+Number(el('music-duration').value)*60000;show('music-game');el('music-count').textContent='0';tick();timer=taskClock.setInterval(tick,200);newRound();
 };
 function finish(){if(!playing)return;taskClock.cancelAll();playing=false;accepting=false;generation++;taskClock.clearInterval(timer);clearKeys();show('music-results');el('music-report').textContent=stats.completed+' sequenze completate · '+stats.firstTry+' al primo tentativo · '+stats.errors+' errori · sequenza più lunga: '+stats.maxSpan+' note.';window.CogniLabRun.complete({correct:stats.correctNotes,total:stats.correctNotes+stats.errors,errors:stats.errors,score:stats.completed,sequencesCompleted:stats.completed,firstTry:stats.firstTry,longestSpan:stats.maxSpan,roundsStarted:stats.roundsStarted});}

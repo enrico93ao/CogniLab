@@ -1,5 +1,8 @@
 // Percorsi del catalogo consentiti per i programmi.
 export const exercises=[
+{"title": "Completa la matrice", "file": "Completa la matrice.html", "id": "matrici-logiche", "category": "Funzioni esecutive"},
+{"title": "Continua la serie di figure", "file": "Continua la serie di figure.html", "id": "serie-figure", "category": "Funzioni esecutive"},
+
   {"title": "Denomina le immagini", "file": "Denomina le immagini.html", "id": "denominazione-visiva", "category": "Linguaggio"},
   {"title": "Leggi parole e non parole", "file": "Leggi parole e non parole.html", "id": "lettura-parole-nonparole", "category": "Linguaggio"},
   {"title": "Leggi le frasi", "file": "Leggi le frasi.html", "id": "lettura-frasi", "category": "Linguaggio"},

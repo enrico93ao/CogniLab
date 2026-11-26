@@ -25,7 +25,7 @@ assert.deepEqual(tasks[2].answer,['gennaio','marzo','maggio','luglio','settembre
 for(let i=0;i<15;i++)assert.ok(model.cellFrequency(i+1)>model.cellFrequency(i));
 for(const length of [1,2,8,32]){const m=model.melody(length);assert.equal(m.length,length);assert.ok(m.every(n=>Number.isInteger(n)&&n>=0&&n<8));}
 assert.deepEqual(model.extendMelody([2,3,4],8,()=>0),[2,3,4,2]);
-function page(file){const dom=new JSDOM(read(file),{url:'https://example.test/CogniLab/'+encodeURIComponent(file),runScripts:'outside-only'});const w=dom.window;w.eval(read('shared/task-clock.js'));const saved=[];let begins=0;w.CLTraining=model;w.CogniLabRun={begin(){begins++;},measure:f=>f(),complete:m=>saved.push(m),waitForSave:async()=>{},abort(){}};return {dom,w,saved,begins:()=>begins};}
+function page(file){const dom=new JSDOM(read(file),{url:'https://example.test/CogniLab/'+encodeURIComponent(file),runScripts:'outside-only'});const w=dom.window;w.scrollTo=()=>{};w.eval(read('shared/task-clock.js'));const saved=[];let begins=0;w.CLTraining=model;w.CogniLabRun={begin(){begins++;},measure:f=>f(),complete:m=>saved.push(m),waitForSave:async()=>{},abort(){}};return {dom,w,saved,begins:()=>begins};}
 function evaluate(p,file){p.w.eval(read(file).replace(/^import .*;\s*$/gm,''));}
 const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
 function clock(w){let now=0,id=0;const jobs=new Map();w.Date.now=()=>now;w.setTimeout=(f,ms=0)=>{jobs.set(++id,{at:now+ms,f});return id;};w.clearTimeout=id=>jobs.delete(id);w.setInterval=(f,ms)=>{jobs.set(++id,{at:now+ms,f,interval:ms});return id;};w.clearInterval=id=>jobs.delete(id);return async ms=>{const target=now+ms;while(true){const next=[...jobs].filter(([,v])=>v.at<=target).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;now=next[1].at;jobs.delete(next[0]);if(next[1].interval)jobs.set(next[0],{...next[1],at:now+next[1].interval});next[1].f();await flush();}now=target;await flush();};}
@@ -61,7 +61,7 @@ function clock(w){let now=0,id=0;const jobs=new Map();w.Date.now=()=>now;w.setTi
 // Actual temporal orientation: complete all
 // advanced tasks through rendered boxes and retain correct/error totals.
 {
- const p=page('Orientamento temporale-spaziale.html'),w=p.w;Object.assign(w,model);evaluate(p,'shared/orientation-game.js');
+ const p=page('Orientamento temporale-spaziale.html'),w=p.w,advance=clock(w);Object.assign(w,model);evaluate(p,'shared/orientation-game.js');
  const form=w.document.getElementById('orientation-form');const submit=()=>form.dispatchEvent(new w.Event('submit',{cancelable:true}));
  w.document.getElementById('orientation-date').value='2026-10-15';w.document.getElementById('orientation-level').value='advanced';submit();assert.equal(p.begins(),1);
  const answers=[['giovedì','15','ottobre','2026','autunno'],...tasks.map(t=>t.answer)];
@@ -70,7 +70,7 @@ function clock(w){let now=0,id=0;const jobs=new Map();w.Date.now=()=>now;w.setTi
  for(let i=0;i<answers.length;i++){
   if(i===answers.length-1){const input=w.document.getElementById('orientation-number'),answer=()=>w.document.getElementById('orientation-number-form').dispatchEvent(new w.Event('submit',{cancelable:true}));input.value='1';answer();answer();assert.match(w.document.getElementById('orientation-status').textContent,/giorni che restano/);assert.doesNotMatch(w.document.getElementById('orientation-status').textContent,/risposta è/);answer();answer();assert.match(w.document.getElementById('orientation-status').textContent,/risposta è 67 giorni/);input.value='67';answer();}
   else for(const answer of answers[i])choose(answer);
-  assert.equal(w.document.getElementById('orientation-next').hidden,false);w.document.getElementById('orientation-next').click();
+  assert.equal(w.document.getElementById('orientation-next').hidden,true);await advance(900);
  }
  assert.equal(p.saved.length,1);assert.equal(p.saved[0].errors,5);assert.equal(p.saved[0].activitiesCompleted,5);assert.equal(p.saved[0].total,p.saved[0].correct+5);w.close();
 }

@@ -1,4 +1,7 @@
 window.CogniLabCatalog = [
+{"title": "Completa la matrice", "file": "Completa la matrice.html"},
+{"title": "Continua la serie di figure", "file": "Continua la serie di figure.html"},
+
   {"title": "Denomina le immagini", "file": "Denomina le immagini.html"},
   {"title": "Leggi parole e non parole", "file": "Leggi parole e non parole.html"},
   {"title": "Leggi le frasi", "file": "Leggi le frasi.html"},
