@@ -1,4 +1,4 @@
-import {makeDeck,choicesFor} from './listen-picture-model.mjs';
+import {makeDeck,choicesFor} from './listen-picture-model.mjs?v=images10';
 const el=id=>document.getElementById(id),clock=new window.CogniLabTaskClock();
 let running=false,ready=false,answered=false,index=0,errorsThisWord=0,assisted=false,deck=[],stats,utterance=null,speechToken=0,watchdog,advanceTimer=null;
 const show=id=>{for(const name of ['setup','listen-game','listen-results'])el(name).hidden=name!==id;};

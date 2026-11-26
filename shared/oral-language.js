@@ -1,4 +1,4 @@
-import {oralDeck,readingChunks} from './oral-language-model.mjs';
+import {oralDeck,readingChunks} from './oral-language-model.mjs?v=images10';
 import {ItalianVoice} from './italian-voice.mjs';
 const el=id=>document.getElementById(id),mode=document.body.dataset.oralMode,voice=new ItalianVoice(),clock=new window.CogniLabTaskClock();
 let running=false,paused=false,settled=false,index=0,deck=[],log=[],current,step=0,token=0,advanceTimer=null,scanTimer=null,audioBusy=false,viewedSteps=new Set();
@@ -10,7 +10,7 @@ function clearTransition(){if(advanceTimer!==null)clock.clearTimeout(advanceTime
 function stopScan(){if(scanTimer!==null)clock.clearTimeout(scanTimer);scanTimer=null;for(const n of el('oral-target').querySelectorAll('.active'))n.classList.remove('active');}
 function controls(){el('oral-practiced').disabled=!active()||audioBusy||(mode==='bucco'&&viewedSteps.size<deck[index].steps.length);el('oral-retry').disabled=!active()||audioBusy;el('oral-skip').disabled=!active()||audioBusy;for(const b of el('oral-tools').querySelectorAll('button'))b.disabled=!active()||audioBusy;}
 function tool(label,id,action){const b=create('button',label,'suite-btn suite-secondary');b.id=id;b.type='button';b.onclick=()=>{if(active()&&!audioBusy)action();};el('oral-tools').append(b);return b;}
-function picture(index,mouth=false){el('oral-picture').hidden=false;const photo=create('span',undefined,'oral-photo'+(mouth?' oral-mouth':''));photo.setAttribute('role','img');photo.setAttribute('aria-label',mouth?'Esempio fotografico del movimento richiesto':'Oggetto da nominare');photo.style.backgroundPosition=mouth?`${index%2*100}% ${Math.floor(index/2)*100}%`:`${index%4*100/3}% ${Math.floor(index/4)*100/3}%`;el('oral-picture').replaceChildren(photo);}
+function picture(index,mouth=false){el('oral-picture').hidden=false;const photo=create('span',undefined,'oral-photo'+(mouth?' oral-mouth':''));photo.setAttribute('role','img');photo.setAttribute('aria-label',mouth?'Esempio fotografico del movimento richiesto':'Oggetto da nominare');if(!mouth){const atlas=index<16?'naming-atlas-v1.webp':index<32?'objects-common-v2.webp':'objects-tools-v2.webp';photo.style.backgroundImage="url('assets/language/"+atlas+"')";index%=16;}photo.style.backgroundPosition=mouth?`${index%2*100}% ${Math.floor(index/2)*100}%`:`${index%4*100/3}% ${Math.floor(index/4)*100/3}%`;el('oral-picture').replaceChildren(photo);}
 function help(text){if(!active())return;current.help=true;el('oral-support').hidden=false;el('oral-support').textContent=text;}
 function speak({initial=false}={}){
  if(!active()||audioBusy)return;stopScan();if(!initial)current.replays++;

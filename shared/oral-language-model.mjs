@@ -1,10 +1,43 @@
-import {cycleDeck} from './language-suite-model.mjs';
+import {cycleDeck,uniqueDeck} from './language-suite-model.mjs?v=images10';
 // Relative frequency bands for this stimulus set, not normative clinical cut-offs.
 // Italian Zipf values from wordfreq 3.1.1 (Speer et al.; see docs/LINGUAGGIO-AMPLIAMENTO.md).
 export const namingWords=[
  ['mela',0,4.06,'È un frutto.','ME'],['sedia',1,4.26,'È un mobile su cui ci si siede.','SE'],['chiave',2,4.81,'Serve per aprire una serratura.','CHIA'],['bicchiere',3,4.26,'Si usa per bere.','BIC'],['scarpa',4,3.98,'Si indossa sul piede.','SCAR'],['forchetta',5,3.49,'È una posata.','FOR'],['carota',6,3.42,'È un ortaggio.','CA'],['telefono',7,5.04,'Serve per chiamare qualcuno.','TE'],
  ['ditale',8,2.2,'Si mette su un dito per cucire.','DI'],['cavatappi',9,2.5,'Serve per estrarre il tappo da una bottiglia.','CA'],['molletta',10,2.47,'Si usa per tenere il bucato sul filo.','MOL'],['imbuto',11,2.99,'Serve per versare un liquido in un’apertura stretta.','IM'],['mestolo',12,2.71,'Si usa per servire la minestra.','ME'],['cesoie',13,2.58,'Servono per potare piccoli rami.','CE'],['mattarello',14,2.57,'Serve per stendere la pasta.','MAT'],['schiaccianoci',15,2.72,'Serve per rompere il guscio delle noci.','SCHIAC']
-].map(([text,image,zipf,semantic,phonemic])=>({id:'nome-'+image,text,image,zipf,semantic,phonemic,frequency:image<8?'alta':'bassa'}));
+,
+ ["banana", 16, 3.86, "È un frutto allungato con la buccia gialla.", "BA"],
+ ["pera", 17, 3.48, "È un frutto più largo in basso e stretto vicino al picciolo.", "PE"],
+ ["limone", 18, 4.01, "È un agrume giallo dal sapore aspro.", "LI"],
+ ["pane", 19, 4.68, "Si prepara con farina, acqua e lievito e si cuoce in forno.", "PA"],
+ ["tazza", 20, 3.97, "È un recipiente con un manico per bere una bevanda calda.", "TAZ"],
+ ["piatto", 21, 4.54, "Si mette sulla tavola e vi si serve il cibo.", "PIAT"],
+ ["libro", 22, 5.36, "Ha pagine da sfogliare e leggere.", "LI"],
+ ["penna", 23, 4.24, "Serve per scrivere con l’inchiostro.", "PEN"],
+ ["orologio", 24, 4.23, "Indica le ore e i minuti.", "O"],
+ ["ombrello", 25, 3.65, "Si apre sopra la testa per ripararsi dalla pioggia.", "OM"],
+ ["spazzola", 26, 3.21, "Ha un manico e setole per sistemare i capelli.", "SPAZ"],
+ ["bottiglia", 27, 4.32, "È un contenitore per liquidi con un collo stretto e un tappo.", "BOT"],
+ ["forbici", 28, 3.45, "Hanno due lame e due anelli per le dita e servono per tagliare.", "FOR"],
+ ["cappello", 29, 4.24, "Si indossa sulla testa.", "CAP"],
+ ["ombrellone", 30, 3.17, "È una grande copertura con un palo che fa ombra in spiaggia.", "OM"],
+ ["bicicletta", 31, 4.17, "Ha due ruote e si muove pedalando.", "BI"],
+ ["setaccio", 32, 3.06, "Ha una rete fine e serve per passare la farina.", "SE"],
+ ["grattugia", 33, 2.4, "Ha una superficie metallica forata per ridurre il formaggio in piccoli pezzi.", "GRAT"],
+ ["pestello", 34, 2.31, "Si usa con un mortaio per schiacciare gli ingredienti.", "PES"],
+ ["rocchetto", 35, 2.28, "È il piccolo supporto attorno a cui è avvolto il filo per cucire.", "ROC"],
+ ["uncinetto", 36, 2.67, "È un piccolo attrezzo con un gancio per lavorare il filo.", "UN"],
+ ["tenaglia", 37, 2.61, "Ha due ganasce ricurve e serve, ad esempio, a estrarre un chiodo.", "TE"],
+ ["sgabello", 38, 3.26, "È un sedile senza schienale.", "SGA"],
+ ["bricco", 39, 2.38, "È un piccolo recipiente con manico e beccuccio per versare il latte.", "BRIC"],
+ ["clessidra", 40, 2.96, "Misura un intervallo di tempo con la sabbia che scende da una parte all’altra.", "CLES"],
+ ["lucchetto", 41, 3.23, "Si apre e si chiude con una chiave per bloccare una catena o un armadietto.", "LUC"],
+ ["carrucola", 42, 2.37, "È una ruota con una gola in cui scorre una corda per sollevare un peso.", "CAR"],
+ ["gruccia", 43, 2.3, "Serve per appendere i vestiti dentro l’armadio.", "GRUC"],
+ ["spatola", 44, 2.88, "È un utensile piatto con un manico per mescolare o raccogliere un impasto.", "SPA"],
+ ["pinza", 45, 3.15, "Ha due becchi allungati per afferrare piccoli pezzi.", "PIN"],
+ ["raspa", 46, 2.15, "È un attrezzo con denti ruvidi per modellare il legno.", "RA"],
+ ["bulino", 47, 2.37, "È un piccolo strumento appuntito con un manico per incidere.", "BU"]
+].map(([text,image,zipf,semantic,phonemic])=>({id:'nome-'+image,text,image,zipf,semantic,phonemic,frequency:zipf>=3.3?'alta':'bassa'}));
 export const readingWords={
  base:['casa','mano','sole','luna','pane','mela','nave','lago','vaso','tela','cane','gatto'],
  intermedio:['matita','tavolo','limone','gelato','balena','camino','sapone','moneta','patata','divano','carota','banana'],
@@ -51,6 +84,6 @@ export function oralDeck(mode,level,material,count,random=Math.random){
   bank=items(b,'eloquio-'+material+'-'+level,material==='suoni'?'Suoni e sequenze':material==='parole'?'Parola':'Frase funzionale');
  }
  if(!bank?.length)throw Error('Nessuno stimolo disponibile per questa configurazione.');
- return cycleDeck(bank,count,random);
+ return mode==='denominazione'?uniqueDeck(bank,count,random,item=>item.image):cycleDeck(bank,count,random);
 }
 export function readingChunks(text){const words=text.split(/\s+/);const size=words.length>8?3:1;const out=[];for(let i=0;i<words.length;i+=size)out.push(words.slice(i,i+size).join(' '));return out;}

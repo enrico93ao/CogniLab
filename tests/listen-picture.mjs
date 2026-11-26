@@ -8,7 +8,7 @@ for(let n=0;n<100;n++){
 }
 function harness({voices=[{lang:'it-IT'}],audio=true}={}){
  const dom=new JSDOM(read('Ascolta e indica.html'),{url:'https://example.test/CogniLab/Ascolta%20e%20indica.html',runScripts:'outside-only'}),w=dom.window,results=[];let spoken;
- w.eval(read('shared/task-clock.js'));w.eval(read('shared/object-images.js'));for(const word of words)assert.ok(w.CogniLabObjects.positions[word.name]!==undefined);
+ w.eval(read('shared/task-clock.js'));w.eval(read('shared/object-images.js'));for(const word of words)assert.ok(w.CogniLabObjects.markup(word.name));
  w.CogniLabExercise={instructions:'Ascolta e scegli.'};w.CogniLabRun={begin(){},complete(m){results.push({status:'completed',metrics:m});},interrupt(m){results.push({status:'interrupted',metrics:m});},waitForSave:async()=>true};w.confirm=()=>true;
  if(audio){w.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};w.speechSynthesis={getVoices:()=>voices,cancel(){},speak(u){spoken=u;}};}
  w.makeDeck=makeDeck;w.choicesFor=choicesFor;w.eval(read('shared/listen-picture.js').replace(/^import[^\n]*\n/,''));
