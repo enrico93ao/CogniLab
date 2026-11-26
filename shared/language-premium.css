@@ -83,3 +83,15 @@ body.language-premium.cl-task-running .suite-main{padding:10px 12px 16px}.langua
 .language-premium[data-language-mode='spell'] .cl-language-stage{grid-template-columns:minmax(0,1fr);grid-template-areas:'hud' 'prompt' 'error' 'stimulus' 'workspace' 'status' 'actions';grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
 .language-premium[data-language-mode='spell'] .language-stimulus{justify-self:center;max-width:640px;padding:12px 18px;gap:8px}
 .language-premium[data-language-mode='spell'] .language-stimulus .language-object-wrap{max-width:min(var(--lp-target-size),130px)}
+
+/* Language accessibility refresh: native font sizes, never a scaled page. */
+.language-premium .suite-hero p,.language-premium .suite-note{font-size:1.15rem;line-height:1.65}
+.language-premium .language-prompt h2,.language-premium .listen-prompt h2{font-size:clamp(1.5rem,3vw,2rem)}
+.language-premium .language-word{font-size:clamp(2rem,4vw,3rem)!important}
+.language-premium .language-caption,.language-premium .listen-label{font-size:1.15rem}
+.language-premium .language-tile,.language-premium .language-slot{font-size:1.75rem;min-width:52px;min-height:56px}
+.language-premium .language-story p{font-size:1.3rem!important;line-height:1.75!important}
+.language-premium .language-status,.language-premium .listen-status{font-size:1.15rem}
+.language-premium .language-repeat-actions .suite-btn{font-size:1.2rem;min-height:56px}
+.language-premium .oral-photo{width:min(100%,var(--lp-choice-size,200px));aspect-ratio:1;display:block;background-image:url('../assets/language/naming-atlas-v1.webp');background-size:400% 400%;background-repeat:no-repeat;border-radius:16px}
+.language-premium .language-stimulus .oral-photo{width:100%;max-width:var(--lp-target-size)}

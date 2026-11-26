@@ -1,0 +1,13 @@
+/* Scoped to the five earlier word-based activities. Menu controls and scores stay native. */
+.cl-language-legacy{color:#203e50}
+.cl-language-legacy .word-card{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.45;min-height:54px;overflow-wrap:anywhere}
+.cl-language-legacy .word-input,.cl-language-legacy #user-input,.cl-language-legacy #input-container input{font-size:clamp(1.5rem,3vw,2rem);line-height:1.5;min-height:56px}
+.cl-language-legacy .letter-slot{width:48px;height:52px;font-size:1.75rem;border-radius:10px;flex-shrink:0}
+.cl-language-legacy #scrambled-word{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.6;letter-spacing:.12em;overflow-wrap:anywhere}
+.cl-language-legacy #word-list-memo>div{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.6}
+.cl-language-legacy #game-screen,.cl-language-legacy #game-ui,.cl-language-legacy #recall-screen{min-width:0;max-width:100%;border-color:#c8dce2}
+.cl-language-legacy #vassoio,.cl-language-legacy #pool-parole{border-radius:20px;line-height:1.6}
+.cl-language-legacy #feedback-area{height:auto;min-height:3rem;line-height:1.6}
+.cl-language-legacy button:focus-visible,.cl-language-legacy input:focus-visible{outline:3px solid #b77e1d;outline-offset:3px}
+.cl-language-legacy #words-grid .word-card{background:#f7fbfa;border-color:#c9e0d9;color:#214a51}
+@media(max-width:480px){.cl-language-legacy #words-grid{gap:12px}.cl-language-legacy #game-screen{padding:20px 14px}.cl-language-legacy .word-card{padding:12px}.cl-language-legacy .letter-slot{width:44px;height:48px}}

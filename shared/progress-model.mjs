@@ -4,7 +4,10 @@ export function normalizeMetrics(raw={}){
  const details={};
  for(const key of ['plannedTrials','trialsCompleted','replays','listened','practiced','notPracticed','firstTry','assisted','withoutHint','plannedWords','wordsCompleted'])if(Number.isSafeInteger(raw[key])&&raw[key]>=0&&raw[key]<=1000000)details[key]=raw[key];
  for(const key of ['allTrialsCompleted','allWordsCompleted'])if(typeof raw[key]==='boolean')details[key]=raw[key];
- if(raw.oralAssessment==='not-assessed')details.oralAssessment='not-assessed';
+ if(raw.oralAssessment==='not-assessed'){
+  details.oralAssessment='not-assessed';
+  if(Array.isArray(raw.practiceLog))details.practiceLog=raw.practiceLog.slice(0,40).filter(r=>r&&typeof r.stimulusId==='string'&&/^[a-z0-9-]{1,80}$/.test(r.stimulusId)&&['practiced','not-practiced','unfinished'].includes(r.outcome)).map(r=>({stimulusId:r.stimulusId,label:typeof r.label==='string'?r.label.slice(0,200):r.stimulusId,outcome:r.outcome,attempts:Number.isSafeInteger(r.attempts)&&r.attempts>=0&&r.attempts<=100?r.attempts:0,help:r.help===true,replays:Number.isSafeInteger(r.replays)&&r.replays>=0&&r.replays<=1000?r.replays:0,heard:r.heard===true}));
+ }
  return {...details,correct,total,errors:numberOrNull(raw.errors),omissions:numberOrNull(raw.omissions),accuracyPct:correct!==null&&total>0&&correct<=total?Math.round(correct/total*10000)/100:null,responseTimeMs:numberOrNull(raw.responseTimeMs),score:numberOrNull(raw.score),scoreUnit:typeof raw.scoreUnit==='string'?raw.scoreUnit.slice(0,30):'punti',scoreDirection:raw.scoreDirection==='lower'?'lower':'higher'};
 }
 export function groupKey(result){return result.exerciseId+'|'+(result.exerciseVersion||'legacy')+'|'+JSON.stringify(Object.fromEntries(Object.entries(result.settings||{}).sort(([a],[b])=>a.localeCompare(b))));}

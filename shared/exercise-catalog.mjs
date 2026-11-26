@@ -1,5 +1,12 @@
 // Percorsi del catalogo consentiti per i programmi.
 export const exercises=[
+  {"title": "Denomina le immagini", "file": "Denomina le immagini.html", "id": "denominazione-visiva", "category": "Linguaggio"},
+  {"title": "Leggi parole e non parole", "file": "Leggi parole e non parole.html", "id": "lettura-parole-nonparole", "category": "Linguaggio"},
+  {"title": "Leggi le frasi", "file": "Leggi le frasi.html", "id": "lettura-frasi", "category": "Linguaggio"},
+  {"title": "Ripeti suoni e sillabe", "file": "Ripeti suoni e sillabe.html", "id": "ripetizione-suoni-sillabe", "category": "Linguaggio"},
+  {"title": "Aprassia bucco-facciale", "file": "Aprassia bucco facciale.html", "id": "aprassia-bucco-facciale", "category": "Linguaggio"},
+  {"title": "Aprassia dell’eloquio", "file": "Aprassia eloquio.html", "id": "aprassia-eloquio", "category": "Linguaggio"},
+
   {"title": "Ascolta e ripeti", "file": "Ascolta e ripeti.html", "id": "ascolta-ripeti", "category": "Linguaggio"},
   {"title": "Ricomponi la parola", "file": "Ricomponi la parola.html", "id": "ricomponi-parola", "category": "Linguaggio"},
   {"title": "Rimetti in ordine la storia", "file": "Rimetti in ordine la storia.html", "id": "storia-immagini", "category": "Linguaggio"},

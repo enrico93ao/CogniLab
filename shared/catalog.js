@@ -1,4 +1,11 @@
 window.CogniLabCatalog = [
+  {"title": "Denomina le immagini", "file": "Denomina le immagini.html"},
+  {"title": "Leggi parole e non parole", "file": "Leggi parole e non parole.html"},
+  {"title": "Leggi le frasi", "file": "Leggi le frasi.html"},
+  {"title": "Ripeti suoni e sillabe", "file": "Ripeti suoni e sillabe.html"},
+  {"title": "Aprassia bucco-facciale", "file": "Aprassia bucco facciale.html"},
+  {"title": "Aprassia dell’eloquio", "file": "Aprassia eloquio.html"},
+
   {"title": "Ascolta e ripeti", "file": "Ascolta e ripeti.html"},
   {"title": "Ricomponi la parola", "file": "Ricomponi la parola.html"},
   {"title": "Rimetti in ordine la storia", "file": "Rimetti in ordine la storia.html"},
