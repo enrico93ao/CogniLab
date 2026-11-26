@@ -13,7 +13,7 @@ Sei attività nuove, sei attività precedenti con caratteri più grandi e immagi
 | Aprassia bucco-facciale | Imitazione di sorriso a labbra chiuse, arrotondamento, apertura e protrusione della lingua. Selezione del distretto, uno/due/tre movimenti; immagine e consegna per ciascun passo. Tutti i passi devono essere mostrati prima del pulsante di dichiarazione della sequenza. Nessuna resistenza, manipolazione, alimento, esercizio deglutitorio o forza richiesta. |
 | Aprassia dell’eloquio | Suoni/sillabe, parole o frasi funzionali, con modello sonoro e scansione visiva. Non presenta movimenti non verbali come trattamento dell’eloquio e non simula una dimostrazione labiale sincronizzata. |
 
-Tutte: 5/10/15 prove, 1/2/3 tentativi per stimolo, caratteri grandi/molto grandi, maiuscolo, velocità della voce e della scansione. Ripetizioni e aiuti liberi, passaggio dopo dichiarazione, pausa, conclusione anticipata. Il passaggio dopo una prova conclusa avviene a 1,2 secondi, sospesi durante la pausa. «Questa volta passo» registra una prova senza tentativo, non una risposta corretta. La conclusione anticipata è `interrupted`.
+Tutte: 5/10/15 prove, 1/2/3 tentativi per stimolo, caratteri grandi/molto grandi, maiuscolo, velocità della voce e della scansione. Ripetizioni e aiuti liberi, passaggio dopo dichiarazione, pausa, conclusione anticipata. Il passaggio dopo una prova conclusa avviene a 1,2 secondi, sospesi durante la pausa. «Questa volta passo» conclude la prova senza dichiarare un nuovo tentativo: eventuali tentativi già dichiarati restano nel registro e nel conteggio. Non è una risposta valutata come corretta. La conclusione anticipata è `interrupted`.
 
 ## Dati e limiti
 

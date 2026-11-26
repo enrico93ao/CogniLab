@@ -65,9 +65,9 @@ function finish(){
  // Preserve a partially attempted current item in the log without counting it as completed.
  const all=log.concat(!settled&&(current.attempts||current.help||current.replays||current.heard)?[{...current,outcome:'unfinished'}]:[]);
  running=false;paused=false;clearTransition();stopScan();clock.cancelAll();voice.cancel();token++;audioBusy=false;show('oral-results');
- const practiced=log.filter(r=>r.outcome==='practiced').length,assisted=all.filter(r=>r.help).length;
+ const practiced=log.filter(r=>r.attempts>0).length,assisted=all.filter(r=>r.help).length;
  el('oral-result-title').textContent=complete?'Esercizio completato':'Esercizio interrotto';el('oral-report').textContent='Hai concluso '+log.length+' prove sulle '+deck.length+' previste. Hai dichiarato di aver provato in '+practiced+' prove. La correttezza della pronuncia o dei movimenti non è stata valutata.';
- el('oral-summary').replaceChildren();for(const [n,label]of [[practiced,'Prove con tentativo dichiarato'],[log.length-practiced,'Prove passate'],[assisted,'Stimoli con aiuto']]){const box=create('div');box.append(create('strong',String(n)),create('span',label));el('oral-summary').append(box);}
+ el('oral-summary').replaceChildren();for(const [n,label]of [[practiced,'Prove con tentativo dichiarato'],[log.length-practiced,'Prove senza tentativi'],[assisted,'Stimoli con aiuto']]){const box=create('div');box.append(create('strong',String(n)),create('span',label));el('oral-summary').append(box);}
  el('oral-log').replaceChildren();for(const [i,r]of all.entries()){const it=deck[i];el('oral-log').append(create('li',(mode==='bucco'?it.steps.map(s=>s.id).join(' / '):it.text)+' · '+(r.outcome==='practiced'?'tentativo dichiarato':r.outcome==='unfinished'?'prova non conclusa':'passata')+' · '+r.attempts+' tentativi'+(r.help?' · con aiuto':'')));}
  const metrics={oralAssessment:'not-assessed',plannedTrials:deck.length,trialsCompleted:log.length,allTrialsCompleted:complete,practiced,notPracticed:log.length-practiced,listened:all.filter(r=>r.heard).length,replays:all.reduce((n,r)=>n+r.replays,0),assisted,practiceLog:all};
  window.CogniLabRun[complete?'complete':'interrupt'](metrics);
