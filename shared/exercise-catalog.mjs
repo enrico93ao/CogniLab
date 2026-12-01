@@ -1,5 +1,7 @@
 // Percorsi del catalogo consentiti per i programmi.
 export const exercises=[
+{"title": "Dialoghi quotidiani", "file": "Dialoghi quotidiani.html", "id": "dialoghi-quotidiani", "category": "Linguaggio"},
+{"title": "Versi e suoni significativi", "file": "Versi e suoni significativi.html", "id": "versi-suoni", "category": "Linguaggio"},
 {"title": "Completa la matrice", "file": "Completa la matrice.html", "id": "matrici-logiche", "category": "Funzioni esecutive"},
 {"title": "Continua la serie di figure", "file": "Continua la serie di figure.html", "id": "serie-figure", "category": "Funzioni esecutive"},
 

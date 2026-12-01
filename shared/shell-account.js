@@ -1,8 +1,8 @@
 import {requireProfessional} from './clinical-access.js';
 import {saveResult,finishSession} from './progress-store.js?v=opposite43';
 import {friendlyError,auth,authReady} from './firebase-client.js';
-import {patientWorkspace} from './care-store.js?v=opposite43';
-import {programProgress} from './care-model.mjs?v=opposite43';
+import {patientWorkspace} from './care-store.js?v=rehab11';
+import {programProgress} from './care-model.mjs?v=rehab11';
 const frame=document.getElementById('exercise-frame');
 await authReady;
 if(localStorage.getItem('hub_mode')==='clinical'){try{await requireProfessional();}catch{frame.hidden=true;location.replace('area-clinica.html');throw Error('Clinical access denied');}}

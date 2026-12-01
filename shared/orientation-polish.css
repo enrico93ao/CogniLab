@@ -1,0 +1,12 @@
+.orientation-wide #orientation-game>.suite-panel{background:radial-gradient(ellipse at 50% 0,#e7f4f1,transparent 65%),#fff;box-shadow:0 12px 40px #193d4b0d;border-color:#c3dad6}
+.orientation-wide #orientation-title{letter-spacing:-.025em;font-weight:750}
+.orientation-wide #orientation-slots[data-kind='date']{grid-template-columns:repeat(var(--orientation-slots,5),minmax(0,1fr));width:100%;max-width:1120px;justify-self:center}
+.orientation-wide .suite-slot{align-items:center;text-align:center;background:#f6faf9;border-color:#cadbd9}.orientation-wide .suite-slot.active{background:#e2f4ee;box-shadow:0 4px 20px #16827115}
+.orientation-wide #orientation-choices{grid-template-columns:repeat(var(--orientation-columns,4),minmax(0,1fr));width:100%;max-width:1080px;justify-self:center;justify-content:center;align-items:stretch}
+.orientation-wide #orientation-choices[data-count='1']{max-width:380px}
+.orientation-wide #orientation-choices[data-count='3']{max-width:960px}
+.orientation-wide #orientation-choices button{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:76px;padding:14px 12px;border-color:#aacdc6;background:linear-gradient(165deg,#fff,#f4faf8);box-shadow:0 5px 16px #1a51450a;font-weight:700;touch-action:manipulation;transition:border-color .15s,background .15s}
+.orientation-wide #orientation-choices button:hover{border-color:#168271;background:#e8f5f0}.orientation-wide #orientation-choices button:focus-visible{outline:3px solid #bc892f;outline-offset:3px}.orientation-wide #orientation-status{text-align:center}
+@media(max-width:680px){.orientation-wide #orientation-choices:is([data-count='3'],[data-count='4']){grid-template-columns:repeat(2,minmax(0,1fr))}.orientation-wide #orientation-choices[data-count='3'] button:last-child{grid-column:1/3;max-width:calc(50% - 4px);justify-self:center}.orientation-wide #orientation-choices button{min-height:48px;padding:8px 5px;font-size:1.05rem}.orientation-wide #orientation-choices[data-count='1']{max-width:280px}}
+@media(max-height:500px){.orientation-wide #orientation-choices button{min-height:44px;padding:5px;font-size:1rem}.orientation-wide #orientation-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.orientation-wide #orientation-choices:not([data-count='3']):not([data-count='4']):not([data-count='1']){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.orientation-wide #orientation-choices button{transition:none}}

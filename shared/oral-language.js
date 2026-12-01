@@ -1,20 +1,24 @@
-import {oralDeck,readingChunks} from './oral-language-model.mjs?v=images10';
+import {oralDeck,readingChunks} from './oral-language-model.mjs?v=rehab11';
 import {ItalianVoice} from './italian-voice.mjs';
 const el=id=>document.getElementById(id),mode=document.body.dataset.oralMode,voice=new ItalianVoice(),clock=new window.CogniLabTaskClock();
-let running=false,paused=false,settled=false,index=0,deck=[],log=[],current,step=0,token=0,advanceTimer=null,scanTimer=null,audioBusy=false,viewedSteps=new Set();
+let running=false,paused=false,settled=false,index=0,deck=[],log=[],current,step=0,token=0,advanceTimer=null,scanTimer=null,audioBusy=false,phaseReady=true,phaseTimer=null,viewedSteps=new Set();
 const value=key=>el('oral-'+key).value,active=()=>running&&!paused&&!settled;
+const guided=()=>['eloquio','dialoghi'].includes(mode)&&el('oral-practice-mode')?.value==='guided';
+const plannedAttempts=()=>guided()?3:Number(value('repeats'));
+const contextNode=createContext();
+function createContext(){const n=document.createElement('p');n.id='oral-context';n.className='oral-context';n.hidden=true;el('oral-picture').before(n);return n;}
 const status=text=>el('oral-status').textContent=text;
 const create=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 function show(id){for(const name of ['setup','oral-game','oral-results'])el(name).hidden=name!==id;}
 function clearTransition(){if(advanceTimer!==null)clock.clearTimeout(advanceTimer);advanceTimer=null;}
 function stopScan(){if(scanTimer!==null)clock.clearTimeout(scanTimer);scanTimer=null;for(const n of el('oral-target').querySelectorAll('.active'))n.classList.remove('active');}
-function controls(){el('oral-practiced').disabled=!active()||audioBusy||(mode==='bucco'&&viewedSteps.size<deck[index].steps.length);el('oral-retry').disabled=!active()||audioBusy;el('oral-skip').disabled=!active()||audioBusy;for(const b of el('oral-tools').querySelectorAll('button'))b.disabled=!active()||audioBusy;}
+function controls(){el('oral-practiced').disabled=!active()||audioBusy||!phaseReady||(mode==='bucco'&&viewedSteps.size<deck[index].steps.length);el('oral-retry').disabled=!active()||audioBusy||!phaseReady;el('oral-skip').disabled=!active()||audioBusy||!phaseReady;for(const b of el('oral-tools').querySelectorAll('button'))b.disabled=!active()||audioBusy||!phaseReady;}
 function tool(label,id,action){const b=create('button',label,'suite-btn suite-secondary');b.id=id;b.type='button';b.onclick=()=>{if(active()&&!audioBusy)action();};el('oral-tools').append(b);return b;}
-function picture(index,mouth=false){el('oral-picture').hidden=false;const photo=create('span',undefined,'oral-photo'+(mouth?' oral-mouth':''));photo.setAttribute('role','img');photo.setAttribute('aria-label',mouth?'Esempio fotografico del movimento richiesto':'Oggetto da nominare');if(!mouth){const atlas=index<16?'naming-atlas-v1.webp':index<32?'objects-common-v2.webp':'objects-tools-v2.webp';photo.style.backgroundImage="url('assets/language/"+atlas+"')";index%=16;}photo.style.backgroundPosition=mouth?`${index%2*100}% ${Math.floor(index/2)*100}%`:`${index%4*100/3}% ${Math.floor(index/4)*100/3}%`;el('oral-picture').replaceChildren(photo);}
+function picture(photoIndex,mouth=false){el('oral-picture').hidden=false;const photo=create('span',undefined,'oral-photo'+(mouth?' oral-mouth':''));photo.setAttribute('role','img');photo.setAttribute('aria-label',mouth?'Esempio fotografico del movimento richiesto':mode==='versi'?deck[index].label:'Oggetto da nominare');if(!mouth){const atlas=mode==='versi'?'sound-atlas-v1.webp':photoIndex<16?'naming-atlas-v1.webp':photoIndex<32?'objects-common-v2.webp':'objects-tools-v2.webp';photo.style.backgroundImage="url('assets/language/"+atlas+"')";photoIndex%=16;}photo.style.backgroundPosition=mouth?`${photoIndex%2*100}% ${Math.floor(photoIndex/2)*100}%`:`${photoIndex%4*100/3}% ${Math.floor(photoIndex/4)*100/3}%`;el('oral-picture').replaceChildren(photo);}
 function help(text){if(!active())return;current.help=true;el('oral-support').hidden=false;el('oral-support').textContent=text;}
 function speak({initial=false}={}){
- if(!active()||audioBusy)return;stopScan();if(!initial)current.replays++;
- if(['denominazione','lettura','frasi'].includes(mode))current.help=true;
+ if(!active()||audioBusy||!phaseReady)return;stopScan();if(!initial)current.replays++;
+ if(['denominazione','lettura','frasi'].includes(mode)||(guided()&&current.attempts>0))current.help=true;
  const own=++token;audioBusy=true;controls();status('Ascolta il modello.');el('oral-audio-error').hidden=true;
  const text=mode==='bucco'?deck[index].steps[step].text:deck[index].text;
  voice.speak(text,Number(value('rate')),{done:()=>{if(own!==token||!active())return;audioBusy=false;current.heard=true;controls();status(mode==='bucco'?'Ora prova il movimento con calma.':'Ora prova tu. Puoi riprovare lo stesso stimolo.');},error:()=>{if(own!==token||!active())return;audioBusy=false;controls();el('oral-audio-error').hidden=false;el('oral-audio-error').textContent='Il modello sonoro non è disponibile. Puoi riprovare Ascolta, oppure esercitarti con il testo e le indicazioni del professionista. Questo tentativo non sarà indicato come ascoltato.';status('Puoi continuare con la consegna scritta.');}});
@@ -25,40 +29,46 @@ function scan(){
  let i=0;const next=()=>{if(!active())return;for(const n of el('oral-target').children)n.classList.remove('active');if(i>=chunks.length){scanTimer=null;return;}el('oral-target').children[i++].classList.add('active');scanTimer=clock.setTimeout(next,Number(value('pace')));};next();
 }
 function moveStep(){if(!active()||mode!=='bucco')return;step=(step+1)%deck[index].steps.length;drawMovement();}
-function drawMovement(){viewedSteps.add(step);const movement=deck[index].steps[step];picture(movement.image,true);el('oral-target').textContent=movement.text;el('oral-kind').textContent=deck[index].kind+' · Passo '+(step+1)+' di '+deck[index].steps.length;el('oral-support').hidden=false;el('oral-support').textContent='Poi rilassati. Nessun tempo da rispettare e nessun movimento forzato.';controls();}
+function drawMovement(){viewedSteps.add(step);const movement=deck[index].steps[step];picture(movement.image,true);if(el('oral-visual-model')?.value==='command')el('oral-picture').hidden=true;el('oral-target').textContent=movement.text;el('oral-kind').textContent=deck[index].kind+' · Passo '+(step+1)+' di '+deck[index].steps.length;el('oral-support').hidden=false;el('oral-support').textContent='Poi rilassati. Nessun tempo da rispettare e nessun movimento forzato.';controls();}
 function render(){
  clearTransition();stopScan();voice.cancel();token++;audioBusy=false;settled=false;step=0;viewedSteps=new Set();
+ phaseReady=true;if(phaseTimer!==null)clock.clearTimeout(phaseTimer);phaseTimer=null;
  current={stimulusId:deck[index].id,label:mode==='bucco'?deck[index].steps.map(s=>s.id).join(' / '):deck[index].text,outcome:'not-practiced',attempts:0,help:false,replays:0,heard:false};
  el('oral-picture').replaceChildren();el('oral-picture').hidden=true;el('oral-target').replaceChildren();el('oral-tools').replaceChildren();el('oral-support').hidden=true;el('oral-audio-error').hidden=true;
  el('oral-progress').textContent='Prova '+(index+1)+' di '+deck.length;el('oral-meter').max=deck.length;el('oral-meter').value=index;el('oral-practice-count').textContent='';
- const item=deck[index];el('oral-kind').textContent=item.kind||'';el('oral-kind').hidden=!item.kind;window.scrollTo(0,0);
- const prompts={denominazione:'Come si chiama questo oggetto?',lettura:'Leggi ad alta voce',frasi:'Leggi la frase con calma',sillabe:'Ascolta, poi prova a ripetere',bucco:'Guarda e imita il movimento',eloquio:'Ascolta il modello, poi prova tu'};
+ const item=deck[index];contextNode.hidden=!item.context;contextNode.textContent=item.context||'';el('oral-kind').textContent=item.kind||'';el('oral-kind').hidden=!item.kind;window.scrollTo(0,0);
+ const prompts={denominazione:'Come si chiama questo oggetto?',lettura:'Leggi ad alta voce',frasi:'Leggi la frase con calma',sillabe:'Ascolta, poi prova a ripetere',bucco:'Guarda e imita il movimento',eloquio:'Ascolta il modello, poi prova tu',dialoghi:'Che cosa potresti dire?',versi:'Guarda, ascolta e prova a ripetere'};
  el('oral-prompt').textContent=prompts[mode];el('oral-practiced').textContent=mode==='bucco'?'Ho provato i movimenti':'Ho provato';
  if(mode==='denominazione'){
   picture(item.image);tool('Indizio sul significato','oral-semantic',()=>help(item.semantic));tool('Inizio della parola','oral-phonemic',()=>help('La parola comincia con: '+item.phonemic));tool('Mostra il nome','oral-reveal',()=>help(item.text));tool('Ascolta il nome','oral-listen',()=>{help(item.text);speak();});
  }else if(mode==='bucco'){
-  drawMovement();if(item.steps.length>1)tool('Mostra il movimento successivo','oral-movement-next',moveStep);tool('Rileggi la consegna','oral-listen',()=>speak());
+  drawMovement();if(el('oral-visual-model')?.value==='command'){el('oral-picture').hidden=true;tool('Mostra il movimento','oral-show-model',()=>{current.help=true;el('oral-picture').hidden=false;});}if(item.steps.length>1)tool('Mostra il movimento successivo','oral-movement-next',moveStep);tool('Rileggi la consegna','oral-listen',()=>speak());
  }else{
-  el('oral-target').textContent=item.text;
+  el('oral-target').textContent=item.text;if(mode==='versi'){picture(item.image);contextNode.hidden=false;contextNode.textContent=item.label;}
   // A synthetic Italian voice is not a reliable model for an invented nonword.
   if(item.kind!=='Non parola inventata')tool('Ascolta il modello','oral-listen',()=>speak());
-  if(mode==='frasi'||mode==='eloquio')tool('Scansione visiva','oral-scan',scan);
+  if(['frasi','eloquio','dialoghi'].includes(mode))tool('Scansione visiva','oral-scan',scan);
  }
  controls();status(mode==='denominazione'?'Prova a dire il nome. Gli aiuti sono facoltativi.':mode==='bucco'?'Prenditi il tempo che ti serve. Riposa tra un movimento e l’altro.':'Prenditi il tempo che ti serve.');
- if(mode==='sillabe'||mode==='eloquio')speak({initial:true});
+ if(guided()){const showTarget=tool('Mostra la parola o la frase','oral-show-target',()=>{current.help=true;el('oral-target').textContent=item.text;});showTarget.hidden=true;el('oral-kind').textContent='1 di 3 · Ascolta e prova con il modello';}
+ if(['sillabe','eloquio','dialoghi','versi'].includes(mode))speak({initial:true});
 }
 function resolve(outcome){
- if(!active()||audioBusy)return;
+ if(!active()||audioBusy||!phaseReady)return;
  if(outcome==='practiced'&&mode==='bucco'&&viewedSteps.size<deck[index].steps.length)return;
  if(outcome==='practiced'){
   current.attempts++;
-  const planned=Number(value('repeats'));el('oral-practice-count').textContent=current.attempts+' di '+planned+' tentativi';
-  if(current.attempts<planned){status('Tentativo registrato. Prova ancora lo stesso stimolo quando sei pronto.');return;}
+  const planned=plannedAttempts();el('oral-practice-count').textContent=current.attempts+' di '+planned+' tentativi';
+  if(current.attempts<planned){if(guided())preparePhase();else status('Tentativo registrato. Prova ancora lo stesso stimolo quando sei pronto.');return;}
  }
  current.outcome=outcome;log.push({...current});settled=true;stopScan();voice.cancel();token++;controls();
  status('Tentativo registrato. Passaggio automatico tra un istante.');el('oral-meter').value=log.length;advanceTimer=clock.setTimeout(()=>{advanceTimer=null;if(!running||paused)return;if(index+1===deck.length)finish();else{index++;render();}},1200);
 }
-function retry(){if(!active()||audioBusy)return;stopScan();status('Riprova lo stesso stimolo con calma. Poi premi Ho provato.');if(['sillabe','eloquio'].includes(mode))speak();}
+function preparePhase(){
+ if(current.attempts===1){el('oral-kind').textContent='2 di 3 · Ripeti dopo una breve attesa';phaseReady=false;controls();status('Aspetta un momento, poi riprova senza un nuovo modello sonoro.');phaseTimer=clock.setTimeout(()=>{phaseTimer=null;if(!active())return;phaseReady=true;controls();status('Ora prova tu. Se ti serve, puoi riascoltare il modello.');},1500);}
+ else{el('oral-show-target').hidden=false;el('oral-kind').textContent='3 di 3 · Prova senza il testo';el('oral-target').textContent='Prova a ricordare la risposta';status('Prova da solo. Puoi sempre chiedere di rivedere il testo o riascoltare.');controls();}
+}
+function retry(){if(!active()||audioBusy||!phaseReady)return;stopScan();status('Riprova lo stesso stimolo con calma. Poi premi Ho provato.');if(['sillabe','eloquio','dialoghi','versi'].includes(mode))speak();}
 function start(){if(running)return;deck=oralDeck(mode,value('level'),value('material'),Number(value('trials')));window.CogniLabRun.begin();clock.reset();index=0;log=[];running=true;paused=false;el('oral-game').inert=false;document.body.dataset.textSize=value('size');document.body.dataset.uppercase=String(el('oral-uppercase').checked);show('oral-game');render();}
 function finish(){
  if(!running)return;const complete=log.length===deck.length;
@@ -74,5 +84,5 @@ function finish(){
 }
 async function back(event){event.preventDefault();if(running){if(!confirm('Vuoi uscire e salvare le prove svolte finora?'))return;finish();}await window.CogniLabRun.waitForSave();if(parent!==window)parent.postMessage({type:'cognilab-exit-v3'},location.origin);else location.href='esercizi.html';}
 el('oral-start').onclick=start;el('oral-practiced').onclick=()=>resolve('practiced');el('oral-skip').onclick=()=>resolve('not-practiced');el('oral-retry').onclick=retry;el('oral-end').onclick=()=>{if(running&&confirm('Concludere adesso e salvare le prove svolte?'))finish();};el('oral-back').onclick=back;el('oral-result-back').onclick=back;el('oral-again').onclick=async()=>{await window.CogniLabRun.waitForSave();show('setup');};
-window.CogniLabAssist={isRunning:()=>running,instruction:()=>window.CogniLabExercise.instructions,finish,pause:()=>{if(!running)return;paused=true;clock.pause();voice.cancel();token++;audioBusy=false;el('oral-game').inert=true;},resume:()=>{if(!running)return;paused=false;el('oral-game').inert=false;clock.resume();controls();if(!settled&&['sillabe','eloquio'].includes(mode))speak({initial:true});}};
+window.CogniLabAssist={isRunning:()=>running,instruction:()=>window.CogniLabExercise.instructions,finish,pause:()=>{if(!running)return;paused=true;clock.pause();voice.cancel();token++;audioBusy=false;el('oral-game').inert=true;},resume:()=>{if(!running)return;paused=false;el('oral-game').inert=false;clock.resume();controls();if(!settled&&(!guided()||current.attempts===0)&&['sillabe','eloquio','dialoghi','versi'].includes(mode))speak({initial:true});}};
 window.addEventListener('pagehide',()=>{running=false;clearTransition();stopScan();clock.cancelAll();voice.cancel();token++;});

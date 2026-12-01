@@ -7,7 +7,7 @@ const today=new Date();el('orientation-date').value=[today.getFullYear(),String(
 function show(id){for(const name of ['setup','orientation-game','orientation-results'])el(name).hidden=name!==id;}
 function normalize(value){return String(value).trim().toLocaleLowerCase('it-IT');}
 function button(text,handler){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>handler(b);return b;}
-function options(answer,pool){const count=level==='super-easy'?1:level==='advanced'?5:3;return shuffle([answer,...shuffle([...new Set(pool)].filter(v=>normalize(v)!==normalize(answer))).slice(0,count-1)]);}
+function options(answer,pool){const count=level==='super-easy'?1:level==='advanced'?4:3;return shuffle([answer,...shuffle([...new Set(pool)].filter(v=>normalize(v)!==normalize(answer))).slice(0,count-1)]);}
 function makeQuestions(){
  const answers={weekday:weekdays[date.getDay()],day:String(date.getDate()),month:MONTHS[date.getMonth()],year:String(date.getFullYear()),season:season(date)};
  const fields=level==='super-easy'?['weekday','day','month','year']:Object.keys(answers);
@@ -31,7 +31,8 @@ function render(){
  if(position===q.answer.length){if(advanceTimer!==null)taskClock.clearTimeout(advanceTimer);advanceTimer=taskClock.setTimeout(advance,900);return;}
  if(q.numeric){el('orientation-number').value='';return;}
  let values;
- choices.style.display='flex';values=q.pools?options(q.answer[position],q.pools[position]):shuffle([...q.answer].filter(v=>!selected.includes(v)));
+ values=q.pools?options(q.answer[position],q.pools[position]):level==='advanced'?options(q.answer[position],q.answer):shuffle([...q.answer].filter(v=>!selected.includes(v)));
+ choices.dataset.count=String(values.length);choices.style.setProperty('--orientation-columns',String(Math.min(4,values.length)));slots.style.setProperty('--orientation-slots',String(q.answer.length));
  for(const value of values)choices.append(button(value,b=>choose(value,b)));
 }
 function choose(value,b){

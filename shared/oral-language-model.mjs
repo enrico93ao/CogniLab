@@ -1,3 +1,4 @@
+import {functionalPhrases,complexPhrases,dialogueBank,soundBank} from './rehab-content.mjs?v=rehab11';
 import {cycleDeck,uniqueDeck} from './language-suite-model.mjs?v=images10';
 // Relative frequency bands for this stimulus set, not normative clinical cut-offs.
 // Italian Zipf values from wordfreq 3.1.1 (Speer et al.; see docs/LINGUAGGIO-AMPLIAMENTO.md).
@@ -73,17 +74,19 @@ const items=(bank,prefix,kind)=>bank.map((text,i)=>({id:prefix+'-'+i,text,kind})
 export function oralDeck(mode,level,material,count,random=Math.random){
  let bank;
  if(mode==='denominazione')bank=namingWords.filter(w=>material==='mista'||w.frequency===material).filter(w=>level==='base'?w.text.length<=8:level==='intermedio'?w.text.length<=10:true);
+ else if(mode==='dialoghi')bank=dialogueBank(level,material);
+ else if(mode==='versi')bank=soundBank(level,material);
  else if(mode==='lettura')bank=[...(material!=='nonparole'?items(readingWords[level],'parola-'+level,'Parola'):[]),...(material!=='parole'?items(nonwords[level],'nonparola-'+level,'Non parola inventata'):[])];
- else if(mode==='frasi')bank=[...(material!=='complesse'?items(sentences.semplici[level],'frase-semplice-'+level,'Frase semplice'):[]),...(material!=='semplici'?items(sentences.complesse[level],'frase-complessa-'+level,'Frase complessa'):[])];
+ else if(mode==='frasi')bank=[...(material!=='complesse'?items([...new Set([...sentences.semplici[level],...functionalPhrases[level]])],'frase-semplice-'+level,'Frase semplice'):[]),...(material!=='semplici'?items([...sentences.complesse[level],...complexPhrases[level]],'frase-complessa-'+level,'Frase complessa'):[])];
  else if(mode==='sillabe')bank=items(repetition[material][level],material+'-'+level,material==='dittonghi'?'Parola con dittongo':material==='bisillabi'?'Parola bisillabica':'Sequenza sillabica');
  else if(mode==='bucco'){
   const available=mouthMovements.filter(m=>material==='tutti'||m.group===material),length=level==='base'?1:level==='intermedio'?2:3;
   bank=available.map((m,i)=>({id:'movimenti-'+material+'-'+level+'-'+i,steps:Array.from({length},(_,j)=>available[(i+j)%available.length]),text:'Imita i movimenti, uno alla volta.',kind:length===1?'Movimento singolo':length+' movimenti in sequenza'}));
  }else if(mode==='eloquio'){
   const b=material==='suoni'?({base:['a','i','u','ma','pa','ta'],intermedio:['ma ma','pa pa','ta ta','la la','na na','fa fa'],avanzato:['ma pa','pa ta','ta ca','ma pa ta','pa ta ca','ba da ga']}[level]):material==='parole'?repetition.bisillabi[level]:({base:['Ciao.','Grazie.','Va bene.','Ho sete.','Ho fame.','Sì, grazie.'],intermedio:['Vorrei un bicchiere d’acqua.','Mi aiuti, per favore?','Ho bisogno di riposare.','Vorrei fare una pausa.','Sono qui con te.','Mi sento meglio.'],avanzato:['Buongiorno, come stai oggi?','Vorrei parlare con mia figlia.','Possiamo riprovare con più calma?','Oggi vorrei uscire a fare una passeggiata.','Puoi spiegarmi di nuovo che cosa devo fare?','Grazie per essere venuto a trovarmi.']}[level]);
-  bank=items(b,'eloquio-'+material+'-'+level,material==='suoni'?'Suoni e sequenze':material==='parole'?'Parola':'Frase funzionale');
+  const expanded=material==='frasi'?[...new Set([...b,...functionalPhrases[level]])]:b;bank=items(expanded,'eloquio-'+material+'-'+level,material==='suoni'?'Suoni e sequenze':material==='parole'?'Parola':'Frase funzionale');
  }
  if(!bank?.length)throw Error('Nessuno stimolo disponibile per questa configurazione.');
- return mode==='denominazione'?uniqueDeck(bank,count,random,item=>item.image):cycleDeck(bank,count,random);
+ return ['denominazione','dialoghi','versi'].includes(mode)?uniqueDeck(bank,count,random,item=>mode==='denominazione'?item.image:item.id):cycleDeck(bank,count,random);
 }
 export function readingChunks(text){const words=text.split(/\s+/);const size=words.length>8?3:1;const out=[];for(let i=0;i<words.length;i+=size)out.push(words.slice(i,i+size).join(' '));return out;}

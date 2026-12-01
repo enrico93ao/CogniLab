@@ -1,4 +1,6 @@
 window.CogniLabCatalog = [
+{"title": "Dialoghi quotidiani", "file": "Dialoghi quotidiani.html"},
+{"title": "Versi e suoni significativi", "file": "Versi e suoni significativi.html"},
 {"title": "Completa la matrice", "file": "Completa la matrice.html"},
 {"title": "Continua la serie di figure", "file": "Continua la serie di figure.html"},
 
