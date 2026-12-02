@@ -1,4 +1,4 @@
-import {createProgressView} from './progress-view.js?v=history12';
+import {createProgressView} from './progress-view.js?v=clinical14';
 import {requireProfessional} from './clinical-access.js';
 import {errorCode} from './firebase-errors.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/9.22.1/firebase-auth.js';
@@ -64,17 +64,19 @@ window.tornaAllaHome=()=>{location.href='esercizi.html';};
 if(new URLSearchParams(location.search).get('feedback')==='1')window.terminaSessioneGlobale();
 const progress=document.createElement('section');progress.id='care-personal-progress';notice.after(progress);
 const progressView=createProgressView(progress);progress.querySelector('.care-load-status').id='cl-progress-status';
-let rawResults=[];
+let rawResults=[],clinicalSessions=[];
+if(localStorage.getItem('hub_mode')==='clinical'){const panel=document.getElementById('clinical-panel'),select=document.getElementById('patient-select');if(panel&&select){const anchor=select.closest('.input-group');anchor?.after(progress);progress.classList.add('care-studio-progress');}}
 function renderResults(source){
  rawResults=source;const patientId=localStorage.getItem('hub_mode')==='clinical'?document.getElementById('patient-select')?.value:null;
  const results=source.filter(r=>patientId?r.patientId===patientId:!r.patientId);
- progress.hidden=localStorage.getItem('hub_mode')==='clinical'&&!patientId;
- progressView.setTitle(patientId?'Progressi delle sessioni in studio':'I miei progressi');progressView.render(results);
+ const clinical=localStorage.getItem('hub_mode')==='clinical';progress.hidden=clinical&&!patientId;
+ const name=document.getElementById('patient-select')?.selectedOptions?.[0]?.textContent;progressView.setTitle(patientId?name+' · percorso in studio':'I miei progressi');
+ progressView.setContext(clinical?{sessions:clinicalSessions.filter(s=>s.patientId===patientId||Object.values(s.results||{}).some(r=>r.patientId===patientId))}:{});progressView.render(results);
 }
 let stops=[],presenceRef;
 function unavailable(element,error){if(element.id==='cl-progress-status'){element.textContent='Lo storico non è disponibile. '+friendlyError(error);progress.querySelectorAll('.care-stat strong').forEach(n=>n.textContent='—');}else element.textContent='—';notice.hidden=false;notice.textContent=friendlyError(error);}
 onAuthStateChanged(auth,async user=>{
- stops.forEach(stop=>stop());stops=[];if(presenceRef){remove(presenceRef).catch(()=>{});presenceRef=null;}
+ stops.forEach(stop=>stop());stops=[];clinicalSessions=[];if(presenceRef){remove(presenceRef).catch(()=>{});presenceRef=null;}
  renderResults([]);
  if(!user){document.getElementById('cl-progress-status').textContent='Accedi per conservare e visualizzare i tuoi progressi.';return;}
  notice.hidden=true;
@@ -86,9 +88,9 @@ onAuthStateChanged(auth,async user=>{
  const saved={personal:[],clinical:[]};
  const renderSaved=()=>renderResults([...saved.personal,...saved.clinical]);
  watch(`cognilab/users/${user.uid}/sessions`,value=>{saved.personal=Object.values(value||{}).flatMap(s=>Object.values(s.results||{}));renderSaved();},document.getElementById('cl-progress-status'));
- if(clinicalMode)watch(`cognilab/users/${user.uid}/clinical/sessions`,value=>{saved.clinical=Object.values(value||{}).flatMap(s=>Object.values(s.results||{}));renderSaved();},document.getElementById('cl-progress-status'));
+ if(clinicalMode)watch(`cognilab/users/${user.uid}/clinical/sessions`,value=>{clinicalSessions=Object.entries(value||{}).map(([id,s])=>({id,...s}));saved.clinical=clinicalSessions.flatMap(s=>Object.values(s.results||{}));renderSaved();},document.getElementById('cl-progress-status'));
  if(user.isAnonymous){notice.hidden=false;notice.textContent='Modalità ospite: crea un account per ritrovare i progressi anche su altri dispositivi.';}
  const queued=Object.keys(pending(user.uid)).length;if(queued){notice.hidden=false;notice.textContent=`${queued} risultati in attesa di sincronizzazione. Vengono ritentati automaticamente quando la connessione è disponibile.`;try{await retryPending();}catch(error){notice.textContent=friendlyError(error)+' I risultati restano nella coda locale del tuo account.';}}
 });
 
-window.CogniLabRefreshPatient=()=>{renderResults(rawResults);const select=document.getElementById('patient-select');const patientId=select.value;const report=document.getElementById('patient-report-section');report.style.display=patientId?'block':'none';document.getElementById('report-patient-name').textContent=select.options[select.selectedIndex]?.text||'';const rows=document.getElementById('history-table-body');rows.replaceChildren();for(const result of rawResults.filter(r=>r.patientId===patientId).sort((a,b)=>b.finishedAt.localeCompare(a.finishedAt))){const row=document.createElement('tr');const value=measurement(result);for(const text of [new Date(result.finishedAt).toLocaleString('it-IT'),result.title,value?value.value.toFixed(1)+' '+value.unit:'Non misurato']){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}rows.append(row);}document.getElementById('performanceChart').closest('.chart-container').hidden=true;};
+window.CogniLabRefreshPatient=()=>{renderResults(rawResults);const report=document.getElementById('patient-report-section');if(report)report.style.display='none';window.dispatchEvent(new CustomEvent('cognilab-patient-selection'));};

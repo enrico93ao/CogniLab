@@ -335,7 +335,7 @@
 <script src="shared/interface.js" defer></script>
 <link rel="stylesheet" href="shared/dashboard-icons.css?v=history12">
 <style>html.gym-access-pending body{visibility:hidden!important}</style><script>document.documentElement.classList.add('gym-access-pending');import('./shared/gym-gate.js').catch(()=>location.replace('accesso.html'));</script>
-<link rel="stylesheet" href="shared/responsive.css?v=mobile29"><link rel="stylesheet" href="shared/care-dashboard.css?v=duration42"><meta name="robots" content="noindex,follow"></head>
+<link rel="stylesheet" href="shared/responsive.css?v=mobile29"><link rel="stylesheet" href="shared/care-dashboard.css?v=duration42"><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="shared/clinical-overview.css?v=clinical14"></head>
 <body data-cognilab="hub">
 
     <nav class="navbar">
@@ -425,7 +425,7 @@
                         
                         <div style="display: flex; gap: 10px; margin-top: 6px;">
                             <button class="btn btn-success" style="flex: 1;" onclick="startSession('pianificata')">
-                                <i class="fa-solid fa-layer-group"></i> Avvia Pianificata
+                                <i class="fa-solid fa-layer-group"></i> Avvia sequenza selezionata
                             </button>
                             <button class="btn btn-warning" style="flex: 1;" onclick="startSession('libera')">
                                 <i class="fa-solid fa-unlock-keyhole"></i> Sessione Libera
@@ -1031,7 +1031,7 @@
                 // Clinical panel opens only after server-side role verification. 
                  
 
-                document.getElementById('welcome-heading').innerText = `Pannello Clinico, Dott. ${username}`;
+                document.getElementById('welcome-heading').innerText = `Area clinica · ${username}`;
                 document.getElementById('welcome-subtext').innerText = "Gestisci i pazienti registrati, crea pianificazioni di esercizi personalizzate e monitora i grafici di andamento clinico.";
                 document.getElementById('guidelines-text').innerText = "Seleziona un paziente dall'Area Clinica per abilitare il report e la programmazione.";
             }
@@ -1111,6 +1111,7 @@
                     localStorage.removeItem('hub_selected_patient_id');
                     document.getElementById('patient-select').value='';
                     document.getElementById('patient-report-section').style.display='none';
+                    window.CogniLabRefreshPatient?.();
                 }
             }catch(error){alert(friendlyError(error));}
         };
@@ -1150,6 +1151,7 @@
             } else {
                 mgmtList.innerHTML = `<tr><td colspan="2" style="text-align: center; color: var(--text-muted); padding: 12px;">Nessun paziente registrato.</td></tr>`;
             }
+            window.loadPatientHistory?.();
         });
 
         const savedExercisesJSON = localStorage.getItem('hub_selected_exercises');
@@ -1313,11 +1315,11 @@
         function tornaAllaHome() { window.top.location.href = 'esercizi.html'; }
     </script>
 <script type="module" src="shared/account.js?v=data32"></script>
-<script type="module" src="shared/dashboard.js?v=timer13"></script>
+<script type="module" src="shared/dashboard.js?v=clinical14"></script>
 <script type="module" src="shared/manager-navigation.js?v=ux25"></script>
-<script type="module" src="shared/care-dashboard.js?v=history12"></script>
-<script type="module" src="shared/session-summary.js"></script>
+<script type="module" src="shared/care-dashboard.js?v=clinical14"></script>
+<script type="module" src="shared/session-summary.js?v=clinical14"></script>
 <script src="shared/exercise-artwork.js?v=history12" defer></script>
 <script src="shared/dashboard-icons.js?v=history12" defer></script>
-</body>
+<script src="shared/clinical-workspace.js?v=clinical14" defer></script></body>
 </html>

@@ -4,7 +4,9 @@ import {measurement} from './progress-model.mjs';
 await authReady;
 const host=document.getElementById('cl-current-session')||document.querySelector('.stats-row');
 function render(){if(host){
- const results=auth.currentUser?currentSessionResults(auth.currentUser.uid).filter(result=>result.status==='completed'):[];
+ const clinical=localStorage.getItem('hub_mode')==='clinical',patientId=localStorage.getItem('hub_selected_patient_id');
+ const results=auth.currentUser?currentSessionResults(auth.currentUser.uid).filter(result=>result.status==='completed'&&(!clinical||Boolean(patientId)&&result.patientId===patientId)):[];
+ if(host.id==='cl-current-session')host.hidden=clinical&&!results.length;
  if(document.getElementById('res-count')){
   host.querySelectorAll('[data-session-result]').forEach(row=>row.remove());
   document.getElementById('res-count').textContent=results.length;
@@ -19,3 +21,4 @@ function render(){if(host){
 }}
 render();
 window.addEventListener('cognilab-session-change',render);
+window.addEventListener('cognilab-patient-selection',render);

@@ -1,3 +1,4 @@
+import {pathwaySummary} from '../shared/pathway-summary.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
@@ -6,7 +7,7 @@ import {summarizeResults} from '../shared/care-model.mjs';
 const require=createRequire(import.meta.url);
 const {JSDOM}=require(process.env.COGNILAB_QA_JSDOM||'jsdom');
 const page=new JSDOM('<body><section id="chart"></section></body>',{runScripts:'outside-only'});
-const w=page.window;w.groupKey=groupKey;w.summarizeResults=summarizeResults;w.exerciseById=new Map([['stroop',{category:'Attenzione'}]]);
+const w=page.window;w.groupKey=groupKey;w.summarizeResults=summarizeResults;w.pathwaySummary=pathwaySummary;w.exerciseById=new Map([['stroop',{category:'Attenzione'}]]);
 const source=fs.readFileSync(new URL('../shared/progress-view.js',import.meta.url),'utf8').replace(/^import .*\n/gm,'').replace('export function createProgressView','function createProgressView');
 w.eval(source);
 const host=w.document.getElementById('chart'),view=w.createProgressView(host);

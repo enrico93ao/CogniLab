@@ -1,3 +1,4 @@
+import {pathwaySummary} from '../shared/pathway-summary.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
@@ -14,7 +15,7 @@ function dom(html){const d=new JSDOM(html,{url:'https://example.test/esercizio.h
 {
  const d=dom('<div class="cl-exercise-heading"></div><iframe id="exercise-frame"></iframe>'),w=d.window;
  const plan={programId:'p',files:['Stroop.html'],index:0,completedSlots:[]};w.localStorage.setItem('hub_mode','free_training');w.sessionStorage.setItem('cognilab.plan.patient',JSON.stringify(plan));
- let saved=false,finished=0;Object.assign(w,{auth:{currentUser:{uid:'patient'}},authReady:Promise.resolve(),friendlyError:()=> 'Errore',requireProfessional:async()=>{},programProgress,saveResult:async()=>{if(!saved)throw Error('offline');return {sharingState:'saved'};},finishSession:async()=>{finished++;},patientWorkspace:async()=>({programs:[{id:'p',exercises:['stroop-original'],totalSessions:2,schedule:['2026-10-20','2026-10-23'],sessions:{one:{results:{r:{status:'completed',exerciseId:'stroop-original',programSlot:'0'}}}}}]})});
+ let saved=false,finished=0;Object.assign(w,{pathwaySummary,auth:{currentUser:{uid:'patient'}},authReady:Promise.resolve(),friendlyError:()=> 'Errore',requireProfessional:async()=>{},programProgress,saveResult:async()=>{if(!saved)throw Error('offline');return {sharingState:'saved'};},finishSession:async()=>{finished++;},patientWorkspace:async()=>({programs:[{id:'p',exercises:['stroop-original'],totalSessions:2,schedule:['2026-10-20','2026-10-23'],sessions:{one:{results:{r:{status:'completed',exerciseId:'stroop-original',programSlot:'0'}}}}}]})});
  await w.eval('(async()=>{'+strip(read('shared/shell-account.js'))+'})()');
  const result={id:'r',status:'completed'},send=()=>w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,source:w.document.querySelector('iframe').contentWindow,data:{type:'cognilab-result-v3',result}}));
  send();await flush();assert.ok(w.document.querySelector('dialog').open);assert.match(w.document.querySelector('dialog').textContent,/Riprova il salvataggio/);assert.ok(w.document.querySelector('iframe').hasAttribute('inert'));saved=true;send();await flush();
@@ -40,12 +41,12 @@ function dom(html){const d=new JSDOM(html,{url:'https://example.test/esercizio.h
  w.sessionStorage.setItem('cognilab.session.patient',JSON.stringify({programId:'p',programSlot:0,programConfigurations:[{format:1,controls:[],buttons:[]}]}));w.sessionStorage.setItem('cognilab.plan.patient',JSON.stringify({programId:'p',files:['Stroop.html'],index:0}));
  w.eval(read('shared/care-presets.js').replace(" if(document.readyState==='complete')"," window.testReady=ready; if(document.readyState==='complete')"));const ready=w.testReady();await flush();assert.equal(starts,0);assert.ok(w.document.querySelector('.cl-assigned-instructions').open);assert.match(w.document.querySelector('.cl-assigned-consegna').textContent,/Osserva il colore/);w.document.querySelector('.cl-assigned-instructions button').click();await ready;assert.equal(starts,1);assert.equal(w.document.documentElement.classList.contains('assigned-preparing'),false);w.close();
 }
-// The main chart is visible without opening details. No line combines
+// General and area summaries are immediate; detailed charts open on demand. No line combines
 // incompatible configurations, and one result never fabricates a trend.
 {
- const d=dom('<section id="host"></section>'),w=d.window;Object.assign(w,{exerciseById,groupKey,summarizeResults});w.eval(strip(read('shared/progress-view.js')));const host=w.document.getElementById('host'),view=w.createProgressView(host);
+ const d=dom('<section id="host"></section>'),w=d.window;Object.assign(w,{pathwaySummary,exerciseById,groupKey,summarizeResults});w.eval(strip(read('shared/progress-view.js')));const host=w.document.getElementById('host'),view=w.createProgressView(host);
  const row=(id,value,settings={level:1})=>({id,exerciseId:'stroop-original',title:'Stroop',status:'completed',sessionId:id,settings,finishedAt:`2026-10-${id}T12:00:00Z`,durationMs:60000,metrics:{accuracyPct:value}});
  view.render([row('20',60)]);assert.equal(host.querySelectorAll('.care-area-spark').length,0);
- view.render([row('20',60),row('21',80),row('22',10,{level:2})]);assert.equal(host.querySelectorAll('.care-area-spark').length,1);assert.match(host.querySelector('.care-area-delta').textContent,/20 punti/);assert.equal(host.querySelector('.care-chart').closest('details'),null);w.close();
+ view.render([row('20',60),row('21',80),row('22',10,{level:2})]);assert.match(host.querySelector('.care-pathway-overview').textContent,/1 In aumento/);assert.equal(host.querySelector('.care-progress-details').open,false);host.querySelector('.care-area-tile button').click();assert.equal(host.querySelector('.care-progress-details').open,true);assert.ok(host.querySelector('.care-chart svg'));w.close();
 }
 console.log('PASS: saved-result progression, central completion with actual next date, assigned inhibition rules and instructions, visible configuration-safe progress charts. DOM simulation; no live data.');

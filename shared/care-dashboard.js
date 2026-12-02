@@ -5,7 +5,7 @@ import {auth} from './firebase-client.js';
 import {currentCareUser,patientWorkspace,checkCareStorage,professionalPatients,professionalPatient,registerManagedPatient,invitePatient,setConnection,assignProgram,sendAssignmentNotification,archiveProgram,setPatientArchived,startAssignedProgram,careError} from './care-store.js?v=history12';
 import {programProgress,resultsFromCare} from './care-model.mjs?v=history12';
 import {exercises,exerciseById} from './exercise-catalog.mjs?v=history12';
-import {createProgressView} from './progress-view.js?v=history12';
+import {createProgressView} from './progress-view.js?v=clinical14';
 import {pendingCare,retryPending} from './progress-store.js';
 import {requireProfessional} from './clinical-access.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -88,11 +88,11 @@ async function patientView(user){
 }
 async function professionalView(user){
  await requireProfessional();
- if(user.uid===feedbackManagerUid)mountFeedbackSummary(workspace);
+ if(user.uid===feedbackManagerUid){const feedback=el('details',undefined,'care-management-fold');feedback.append(el('summary','Questionari di gradimento · riepilogo del servizio'));mountFeedbackSummary(feedback);workspace.append(feedback);}
  const progressLink=document.querySelector('.care-shortcuts a[href="#care-personal-progress"]');if(progressLink)progressLink.href='#care-registered-progress';
- const top=card('Programmi e progressi dei pazienti','SPAZIO PROFESSIONISTA');top.classList.add('care-hero');top.append(el('p','Collega un account registrato, prepara una sequenza di esercizi e segui le sessioni svolte dal paziente. I risultati sono distinti per esercizio e impostazioni.'));
+ const top=card('Pazienti da remoto','ACCOUNT REGISTRATI');top.classList.add('care-hero');top.append(el('p','Scegli un paziente per consultare il percorso, rivedere i programmi o assegnare nuove sessioni.'));
  const refresh=button('Aggiorna pazienti e risultati',()=>action(refresh,async()=>{await loadRoster();await loadSelected();}));top.append(refresh);workspace.append(top);
- const setup=el('div',undefined,'care-grid'),roster=card('Pazienti e richieste','MONITORAGGIO'),invite=card('Collega un paziente','NUOVO COLLEGAMENTO');setup.append(roster,invite);workspace.append(setup);
+ const setup=el('div',undefined,'care-grid'),roster=card('Pazienti e richieste','MONITORAGGIO'),invite=card('Collega un paziente','NUOVO COLLEGAMENTO');setup.append(roster);workspace.append(setup);const connect=el('details',undefined,'care-management-fold');connect.append(el('summary','Aggiungi un collegamento a un account'),invite);setup.classList.add('care-roster-layout');
  const select=el('select');select.id='care-patient-select';roster.append(field('Seleziona un paziente registrato',select));
  const linkStatus=el('p',undefined,'care-muted');roster.append(linkStatus);
  const removed=el('details');removed.append(el('summary','Pazienti rimossi · recupera'));const removedList=el('div');removed.append(removedList);roster.append(removed);
@@ -100,13 +100,13 @@ async function professionalView(user){
   const patientUid=select.value;if(!patientUid)return;
   if(!confirm('Rimuovere questo paziente dal tuo elenco? Potrai recuperarlo da “Pazienti rimossi”. Account, collegamento, risultati e programmi già assegnati restano attivi: per interrompere un programma usa “Elimina assegnazione”.'))return;
   action(removePatient,async()=>{await setPatientArchived(patientUid,true);selected='';select.value='';await loadRoster();await loadSelected();},'Paziente rimosso dall’elenco. Puoi recuperarlo da Pazienti rimossi.');
- },'danger');removePatient.hidden=true;roster.append(removePatient);
- roster.append(el('p','Il codice account si trova nella dashboard del paziente. La semplice anagrafica delle sessioni in studio non crea un collegamento con un account.','care-muted'));
+ },'danger');removePatient.hidden=true;const management=el('details',undefined,'care-management-fold');management.append(el('summary','Gestisci il paziente selezionato'),removePatient);roster.append(management);
+ roster.append(connect);const rosterManagement=el('details',undefined,'care-management-fold');rosterManagement.append(el('summary','Anagrafica e collegamenti'),removed,management,connect);roster.append(rosterManagement);connect.append(el('p','Il codice account si trova nella dashboard del paziente. La semplice anagrafica delle sessioni in studio non crea un collegamento con un account.','care-muted'));
  const form=el('form'),name=input('name','Nome o identificativo del paziente'),uid=input('uid','Codice copiato dalla dashboard del paziente',128);uid.autocomplete='off';name.autocomplete='off';form.append(field('Nome nel tuo elenco',name),field('Codice account paziente',uid));
  const submit=el('button','Invia richiesta di collegamento','primary');submit.type='submit';form.append(submit);invite.append(form);
  invite.append(el('p','Il paziente riceverà la richiesta nella propria dashboard. Durante il test deve avere già un account abilitato alla palestra.','care-muted'));
  const detail=card('Il programma del paziente','PIANIFICAZIONE');workspace.append(detail);const content=el('div');detail.append(content);
- const chartHost=el('section');chartHost.id='care-registered-progress';workspace.append(chartHost);const chart=createProgressView(chartHost,{title:'Progressi dei programmi assegnati'});chart.render([]);
+ const chartHost=el('section');chartHost.id='care-registered-progress';workspace.insertBefore(chartHost,detail);const chart=createProgressView(chartHost,{title:'Progressi dei programmi assegnati'});chart.render([]);
  let records={},selected='',revision=0;
  async function loadRoster(){
   records=await professionalPatients();if(auth.currentUser?.uid!==user.uid)return;
@@ -119,28 +119,29 @@ async function professionalView(user){
   removed.hidden=!removedList.childElementCount;
  }
  async function loadSelected(){
-  selected=select.value;removePatient.hidden=!selected;const current=++revision;content.replaceChildren();chart.render([]);
+  selected=select.value;removePatient.hidden=!selected;const current=++revision;content.replaceChildren();chart.setContext({sessions:[]});chart.render([]);chartHost.hidden=true;chart.setTitle(selected?records[selected].name+' · percorso da remoto':'Percorso del paziente');
   if(!selected){content.append(empty('Seleziona un paziente per vedere i suoi programmi o crearne uno nuovo.'));linkStatus.textContent='';return;}
   linkStatus.textContent='Verifica del collegamento…';const data=await professionalPatient(selected,records[selected]);
   if(current!==revision||auth.currentUser?.uid!==user.uid)return;
-  chart.setTitle('Progressi di '+records[selected].name);linkStatus.textContent=data.accepted?'Collegamento attivo: puoi assegnare un programma.':'In attesa di accettazione, oppure collegamento interrotto dal paziente.';
+  chart.setTitle(records[selected].name+' · percorso da remoto');linkStatus.textContent=data.accepted?'Collegamento attivo: puoi assegnare un programma.':'In attesa di accettazione, oppure collegamento interrotto dal paziente.';
   if(!data.accepted&&user.uid==='eWoQhl1qwqVKRupDabTM6vfMyyI3'&&records[selected].managedAccount!==true){
    const automatic=button('Account creato da me: collega automaticamente',()=>{if(!confirm('Confermi di aver creato tu questo account? Il collegamento consentirà l’assegnazione dei programmi e la consultazione dei relativi risultati senza accettazione del paziente.'))return;action(automatic,async()=>{await registerManagedPatient(selected);await loadRoster();await loadSelected();},'Account del gestore collegato automaticamente.');},'primary');content.append(automatic);
   }
   if(!data.accepted){content.append(empty('Il paziente deve accettare il collegamento nella propria dashboard. I suoi risultati non sono accessibili fino a quel momento.'));return;}
+  chartHost.hidden=false;
   content.append(el('p',records[selected].notificationEmail?'Notifiche inviate automaticamente all’email dell’account: '+records[selected].notificationEmail:'Email dell’account non ancora disponibile: verrà sincronizzata al prossimo accesso del paziente, con le regole Firebase aggiornate.','care-muted'));
   if(!data.programs.length)content.append(empty('Nessun programma assegnato. Prepara il primo qui sotto.'));
   const archived=el('details');archived.append(el('summary','Assegnazioni eliminate · storico e configurazioni'));let archivedCount=0;
   let editor;const editProgram=program=>{const draft=builder(selected,loadSelected,program);editor.replaceWith(draft);editor=draft;editor.scrollIntoView?.({behavior:'smooth',block:'start'});editor.querySelector('input')?.focus();};
-  for(const program of data.programs.sort((a,b)=>b.createdAt-a.createdAt)){const entry=programCard(program,{professional:true,patientUid:selected,onChange:async()=>{await loadRoster();await loadSelected();},onEdit:editProgram});if(program.status==='archived'){archived.append(entry);archivedCount++;}else content.append(entry);}
+  for(const program of data.programs.sort((a,b)=>b.createdAt-a.createdAt)){const entry=programCard(program,{professional:true,patientUid:selected,onChange:async()=>{await loadRoster();await loadSelected();},onEdit:editProgram});if(program.status==='archived'){archived.append(entry);archivedCount++;}else {const fold=el('details',undefined,'care-program-disclosure');const p=programProgress(program,program.sessions);fold.append(el('summary',program.name+' · '+p.completed+'/'+p.total+' sessioni completate'),entry);content.append(fold);}}
   if(archivedCount)content.append(archived);
-  chart.render(data.programs.flatMap(p=>resultsFromCare(p.sessions)));
+  chart.setContext({sessions:data.programs.flatMap(p=>programProgress(p,p.sessions).sessions.map(item=>({...item,id:p.id+'|'+item.id,complete:item.progress.complete,status:item.progress.complete?'completed':'in-progress'})))});chart.render(data.programs.flatMap(p=>resultsFromCare(p.sessions)));
   editor=builder(selected,loadSelected);content.append(editor);message('Dati aggiornati alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.');
  }
- select.onchange=()=>{loadSelected().catch(error=>message(careError(error),true));};
+ select.onchange=()=>{loadSelected().catch(error=>{linkStatus.textContent='Risultati non disponibili. '+careError(error);message(careError(error),true);});};
  form.onsubmit=event=>{event.preventDefault();action(submit,async()=>{const patientUid=uid.value.trim();await invitePatient(patientUid,name.value);selected=patientUid;form.reset();await loadRoster();select.value=patientUid;await loadSelected();},'Richiesta inviata. Il paziente deve accettarla dalla propria dashboard.');};
  function builder(patientUid,reload,sourceProgram=null){
-  const wrap=el('div',undefined,'care-builder');wrap.append(el('h3',sourceProgram?'Modifica programma recuperato':'Crea un programma'));if(sourceProgram)wrap.append(el('p','Stai recuperando “'+sourceProgram.name+'”. Il salvataggio crea una nuova assegnazione con conteggio delle sessioni da zero e invia una nuova notifica. L’assegnazione precedente viene archiviata se attiva; risultati e sessioni già svolte restano nello storico. Controlla numero di sessioni e date prima di confermare.','care-notice'));
+  const wrap=el('details',undefined,'care-builder');wrap.open=Boolean(sourceProgram);wrap.append(el('summary',sourceProgram?'Modifica programma recuperato':'Crea e assegna un nuovo programma'));if(sourceProgram)wrap.append(el('p','Stai recuperando “'+sourceProgram.name+'”. Il salvataggio crea una nuova assegnazione con conteggio delle sessioni da zero e invia una nuova notifica. L’assegnazione precedente viene archiviata se attiva; risultati e sessioni già svolte restano nello storico. Controlla numero di sessioni e date prima di confermare.','care-notice'));
   const f=el('form'),title=input('title','Es. Attenzione e memoria · primo percorso'),sessions=input('sessions','',2);sessions.type='number';sessions.min='1';sessions.max='60';sessions.value=String(sourceProgram?.totalSessions||6);title.value=sourceProgram?.name||'';
   const row=el('div',undefined,'care-inline');row.append(field('Titolo del programma',title),field('Numero di sessioni',sessions));f.append(row);
   const instructions=el('textarea');instructions.maxLength=1000;instructions.value=sourceProgram?.instructions||'';instructions.placeholder='Indicazioni pratiche per svolgere il programma';f.append(field('Indicazioni per il paziente (facoltative)',instructions));
@@ -173,7 +174,7 @@ async function professionalView(user){
    if(sequence.length>100)throw Error('La sessione può contenere al massimo 100 prove, incluse le ripetizioni.');
    await assignProgram(patientUid,{name:title.value,instructions:instructions.value,totalSessions:sessions.value,exercises:sequence,configurations,schedule:dates.value.split(/\s+/).filter(Boolean)},sourceProgram?.status==='active'?sourceProgram.id:null);await loadRoster();await reload();},'Programma assegnato. È disponibile nella dashboard del paziente.');};if(sourceProgram)f.append(button('Annulla modifica',()=>{reload().catch(error=>message(careError(error),true));}));wrap.append(f);return wrap;
  }
- await loadRoster();await loadSelected();await checkCareStorage();message('Elenco pazienti aggiornato.');
+ const feedback=[...workspace.children].find(n=>n.querySelector?.('.care-feedback-summary'));if(feedback)workspace.append(feedback);workspace.append(status);await loadRoster();await loadSelected();await checkCareStorage();message('Elenco pazienti aggiornato.');
 }
 try{
  const user=await currentCareUser();

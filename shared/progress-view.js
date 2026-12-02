@@ -1,3 +1,4 @@
+import {pathwaySummary} from './pathway-summary.mjs?v=clinical14';
 import {exerciseById} from './exercise-catalog.mjs?v=history12';
 import {groupKey} from './progress-model.mjs';
 import {summarizeResults} from './care-model.mjs?v=history12';
@@ -14,6 +15,7 @@ export function createProgressView(host,{title='I miei progressi'}={}){
  const description=el('p','Confronta lo stesso esercizio con le stesse impostazioni. I dati descrivono le prove svolte e non costituiscono una valutazione clinica.','care-muted');host.append(description);
  const status=el('p','Caricamento dei risultati…','care-load-status');status.setAttribute('role','status');host.append(status);
  const stats=el('div',undefined,'care-stats');host.append(stats);
+ const overview=el('section',undefined,'care-pathway-overview');overview.setAttribute('aria-label','Riepilogo del percorso');host.append(overview);
  const areas=el('section',undefined,'care-area-overview');areas.setAttribute('aria-label','Andamento per area cognitiva');host.append(areas);
  const filters=el('div',undefined,'care-filters');host.append(filters);
  const group=el('select'),metric=el('select'),period=el('select');
@@ -23,9 +25,9 @@ export function createProgressView(host,{title='I miei progressi'}={}){
  const settings=el('p',undefined,'care-settings'),trend=el('p',undefined,'care-trend'),chart=el('div',undefined,'care-chart');chart.setAttribute('aria-live','polite');host.append(settings,trend,chart);
  const details=el('details',undefined,'care-history');details.append(el('summary','Storico delle prove'));const scroll=el('div',undefined,'care-table-scroll'),table=el('table'),thead=el('thead'),tr=el('tr');
  for(const text of ['Data','Esercizio','Accuratezza','Errori','Durata','Stato','Dettagli della prova']){const th=el('th',text);th.scope='col';tr.append(th);}thead.append(tr);const tbody=el('tbody');table.append(thead,tbody);scroll.append(table);details.append(scroll);host.append(details);
- const detailPanel=el('details',undefined,'care-progress-details');detailPanel.append(el('summary','Cambia esercizio, indicatore o consulta lo storico'));for(const n of [description,filters,settings,details])detailPanel.append(n);host.append(detailPanel);
- host.insertBefore(trend,detailPanel);host.insertBefore(chart,detailPanel);
- let results=[];
+ const detailPanel=el('details',undefined,'care-progress-details');detailPanel.append(el('summary','Cambia esercizio, indicatore o consulta lo storico'));for(const n of [description,filters,settings,trend,chart,details])detailPanel.append(n);host.append(detailPanel);
+
+ let results=[],context={};
  function draw(){
   const selected=results.filter(r=>r.status==='completed'&&groupKey(r)===group.value),latest=selected.at(-1);
   settings.textContent=latest?'Impostazioni: '+(settingText(latest)||'predefinite'):'';
@@ -52,44 +54,34 @@ export function createProgressView(host,{title='I miei progressi'}={}){
   const accessible=el('details',undefined,'care-chart-values');accessible.append(el('summary','Leggi i valori del grafico'));const list=el('ol');series.forEach((r,i)=>list.append(el('li',formatDate(r.finishedAt)+': '+values[i].toLocaleString('it-IT')+' '+unit)));accessible.append(list);chart.append(accessible);
  }
  for(const select of [group,metric,period])select.onchange=draw;
- function renderAreas(){
-  areas.replaceChildren(el('h3','Andamento degli esercizi'),el('p','Ogni linea confronta lo stesso esercizio con le stesse impostazioni. I cambiamenti riguardano le prove svolte, non una valutazione clinica.','care-muted'));
-  const buckets=new Map();
-  for(const r of results){
-   const area=exerciseById.get(r.exerciseId)?.category;if(!area||r.status!=='completed')continue;
-   if(!buckets.has(area))buckets.set(area,new Map());
-   const groups=buckets.get(area),key=groupKey(r);if(!groups.has(key))groups.set(key,[]);
-   const value=r.metrics?.accuracyPct;if(Number.isFinite(value)&&value>=0&&value<=100)groups.get(key).push(r);
-  }
-  if(!buckets.size){areas.append(el('p','Completa le prime attività per vedere qui le aree allenate.','care-muted'));return;}
+ function trendBar(counts){const bar=el('div',undefined,'care-area-bar');const total=counts.up+counts.same+counts.down;bar.setAttribute('aria-hidden','true');for(const key of ['up','same','down'])if(counts[key]){const n=el('span',undefined,key);n.style.width=(counts[key]/total*100)+'%';bar.append(n);}return bar;}
+ function renderAreas(summary){
+  const counts=summary.trends,total=counts.up+counts.same+counts.down;overview.replaceChildren(el('h3','Il percorso a colpo d’occhio'));
+  const line=el('p',total?total+' configurazioni confrontabili': 'Servono almeno due prove con le stesse impostazioni','care-pathway-headline');overview.append(line);
+  if(total){overview.append(trendBar(counts));const legend=el('div',undefined,'care-trend-legend');for(const [key,label] of [['up','In aumento'],['same','Stabili'],['down','In diminuzione']])legend.append(el('span',counts[key]+' '+label,key));overview.append(legend);}
+  overview.append(el('p','Confronto fra le ultime due accuratezze dello stesso esercizio e configurazione. Non è un punteggio clinico complessivo.','care-muted'));
+  if(summary.completedSessions!==null&&summary.sessionCount>summary.completedSessions)overview.append(el('p',summary.sessionCount+' sessioni con attività salvate; '+summary.completedSessions+' risultano completate.','care-muted'));
+  if(summary.lastActivity)overview.append(el('p','Ultimo esercizio completato: '+formatDate(summary.lastActivity),'care-last-activity'));
+  areas.replaceChildren(el('h3','Aree cognitive coinvolte'));
+  if(!summary.areas.length){areas.append(el('p','Le aree compariranno dopo il primo esercizio completato.','care-muted'));return;}
   const grid=el('div',undefined,'care-area-grid');areas.append(grid);
-  for(const [area,groups] of buckets){
-   const counts=[0,0,0];let pending=0;
-   for(const rows of groups.values()){if(rows.length<2){pending++;continue;}const delta=rows.at(-1).metrics.accuracyPct-rows.at(-2).metrics.accuracyPct;counts[delta>0?0:delta===0?1:2]++;}
-   const tile=el('article',undefined,'care-area-tile');tile.append(el('h4',area));const total=counts.reduce((a,b)=>a+b,0);
-   const comparable=[...groups.values()].filter(rows=>rows.length>=2).sort((a,b)=>String(b.at(-1).finishedAt).localeCompare(String(a.at(-1).finishedAt)))[0];
-   if(comparable){
-    const rows=comparable.slice(-8),values=rows.map(r=>r.metrics.accuracyPct),delta=values.at(-1)-values.at(-2),state=delta>0?'up':delta<0?'down':'same';
-    tile.classList.add('care-area-'+state);const value=el('strong',(delta>0?'↗ +':delta<0?'↘ ':'→ ')+Number(delta.toFixed(1)).toLocaleString('it-IT')+' punti','care-area-delta');tile.append(value,el('p',delta>0?'Accuratezza in aumento':delta<0?'Accuratezza in diminuzione':'Accuratezza stabile','care-area-direction'));
-    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.classList.add('care-area-spark');svg.setAttribute('viewBox','0 0 260 88');svg.setAttribute('role','img');
-    const caption=document.createElementNS(ns,'title');caption.textContent=rows.at(-1).title+' · accuratezza delle ultime '+rows.length+' prove: '+values.join(', ')+' per cento';svg.append(caption);
-    const line=document.createElementNS(ns,'polyline');line.setAttribute('points',values.map((v,i)=>(10+i/(values.length-1)*240)+','+(76-v*.64)).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','4');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');svg.append(line);tile.append(svg,el('p',rows.at(-1).title+' · '+rows.length+' prove confrontabili','care-muted'));
-   }
-   if(total){const bar=el('div',undefined,'care-area-bar');bar.setAttribute('aria-hidden','true');counts.forEach((count,i)=>{if(count){const segment=el('span',undefined,['up','same','down'][i]);segment.style.width=(count/total*100)+'%';bar.append(segment);}});tile.append(bar);
-    const labels=['↗ In aumento','→ Stabile','↘ In diminuzione'];counts.forEach((count,i)=>tile.append(el('p',labels[i]+': '+count,'care-area-count')));
-   }else tile.append(el('p','In attesa di due prove confrontabili.','care-muted'));
-   if(pending)tile.append(el('p',pending+' configurazioni con dati ancora insufficienti.','care-muted'));
-   const open=el('button','Esplora '+area);open.type='button';open.onclick=()=>{const match=[...group.options].find(o=>buckets.get(area).has(o.value));if(match){group.value=match.value;metric.value='accuracy';period.value='all';draw();detailPanel.open=true;group.focus();}};tile.append(open);grid.append(tile);
+  for(const area of summary.areas){
+   const tile=el('article',undefined,'care-area-tile');tile.append(el('h4',area.name),el('strong',String(area.exercises),'care-area-total'),el('p',area.exercises===1?'esercizio completato':'esercizi completati','care-muted'));
+   const total=area.up+area.same+area.down;
+   if(total){tile.append(trendBar(area));const legend=el('div',undefined,'care-trend-legend');for(const [key,label] of [['up','in aumento'],['same','stabili'],['down','in diminuzione']])if(area[key])legend.append(el('span',area[key]+' '+label,key));tile.append(legend);}
+   else tile.append(el('p','Andamento ancora da confrontare','care-muted'));
+   if(area.pending)tile.append(el('p',area.pending+' configurazioni senza confronto di accuratezza.','care-muted'));
+   const open=el('button','Esplora '+area.name);open.type='button';open.onclick=()=>{const match=[...group.options].find(o=>area.keys.includes(o.value));if(match){group.value=match.value;metric.value='accuracy';period.value='all';draw();detailPanel.open=true;group.focus();}};tile.append(open);grid.append(tile);
   }
  }
  function render(source){
-  results=[...source].sort((a,b)=>String(a.finishedAt||'').localeCompare(String(b.finishedAt||'')));status.textContent=results.length?'Qui trovi i risultati delle attività salvate.':'Il tuo storico inizierà dal primo esercizio salvato.';
-  renderAreas();
-  const summary=summarizeResults(results);stats.replaceChildren();for(const [value,label] of [[summary.sessions,'Sessioni con esercizi completati'],[summary.exercises,'Esercizi completati'],[summary.minutes,'Minuti di attività']]){const tile=el('div',undefined,'care-stat');tile.append(el('strong',String(value)),el('span',label));stats.append(tile);}
+  const summary=pathwaySummary(source,context);results=summary.results;status.textContent=results.length?'Riepilogo dei risultati salvati.':'Nessuna attività ancora salvata per questa selezione.';
+  renderAreas(summary);
+  stats.replaceChildren();for(const [value,label] of [[summary.exercises,'Esercizi completati'],[summary.completedSessions??summary.sessionCount,summary.completedSessions===null?'Sessioni con attività':'Sessioni completate'],[summary.areas.length,'Aree cognitive'],[summary.minutes,'Minuti di attività']]){const tile=el('div',undefined,'care-stat');tile.append(el('strong',String(value)),el('span',label));stats.append(tile);}
   const previous=group.value,groups=new Map();for(const r of results.filter(r=>r.status==='completed'))groups.set(groupKey(r),r);group.replaceChildren();const versions=new Map();
   for(const [key,r] of groups){const number=(versions.get(r.exerciseId)||0)+1;versions.set(r.exerciseId,number);const option=el('option',r.title+' · configurazione '+number);option.value=key;group.append(option);}if(groups.has(previous))group.value=previous;else if(groups.size)group.value=[...groups.keys()].at(-1);filters.hidden=!groups.size;
   tbody.replaceChildren();for(const r of [...results].reverse().slice(0,100)){const row=el('tr'),accuracy=measure(r,'accuracy'),errors=measure(r,'errors');for(const content of [formatDate(r.finishedAt),r.title,accuracy?accuracy.value+'%':'—',errors?String(errors.value):'—',Number.isFinite(r.durationMs)?Math.round(r.durationMs/1000)+' s':'—',r.status==='completed'?'Completato':'Interrotto',trialDetails(r)])row.append(el('td',content));if(r.metrics?.practiceLog?.length){const disclosure=el('details');disclosure.append(el('summary','Mostra gli stimoli'));const list=el('ol');for(const item of r.metrics.practiceLog){list.append(el('li',(item.label||item.stimulusId)+' · '+(item.outcome==='practiced'?'tentativo dichiarato':item.outcome==='unfinished'?'non concluso':'passato')+' · '+item.attempts+' tentativi'+(item.help?' · con aiuto':'')));}disclosure.append(list);row.lastElementChild.append(disclosure);}tbody.append(row);}
   if(!results.length){const row=el('tr'),cell=el('td','Nessuna prova salvata.');cell.colSpan=7;row.append(cell);tbody.append(row);}draw();
  }
- return {render,setStatus:message=>{status.textContent=message;},setTitle:value=>{heading.querySelector('h2').textContent=value;}};
+ return {render,setContext:value=>{context=value||{};},setStatus:message=>{status.textContent=message;},setTitle:value=>{if(heading.querySelector('h2').textContent!==value)detailPanel.open=false;heading.querySelector('h2').textContent=value;}};
 }
