@@ -1,4 +1,4 @@
-import {MONTHS,SEASONS,season,temporalTasks,shuffle} from './training-model.mjs?v=orientation35';
+import {MONTHS,SEASONS,season,temporalTasks,shuffle} from './training-model.mjs?v=history12';
 const el=id=>document.getElementById(id);const taskClock=new window.CogniLabTaskClock();
 const labels={weekday:'Giorno della settimana',day:'Giorno',month:'Mese',year:'Anno',season:'Stagione'};
 const weekdays=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
@@ -24,8 +24,8 @@ function render(){
  if(!running)return;const q=questions[step];el('orientation-game').dataset.numeric=String(!!q.numeric);el('orientation-title').textContent=q.title;el('orientation-step').textContent='Attività '+(step+1)+' di '+questions.length;
  const help=el('orientation-hint');help.hidden=!useHint;help.textContent=useHint?'Aiuto: '+(q.labels||q.answer.length<=6?q.answer.join(' → '):q.answer.slice(0,3).join(' → ')+' … '+q.answer.at(-1)):'';
  const hintButton=el('orientation-hint-toggle');hintButton.hidden=level==='advanced';hintButton.textContent=useHint?'Nascondi aiuto':'Mostra aiuto';
- el('orientation-calendar').textContent=q.numeric?'Convenzione dell’esercizio: stagioni dal 21 del mese. Prossimo inizio: '+String(q.next.day)+'/'+String(q.next.month+1)+'/'+q.next.year+'.':'Convenzione dell’esercizio: primavera dal 21 marzo, estate dal 21 giugno, autunno dal 21 settembre, inverno dal 21 dicembre.';
- const slots=el('orientation-slots');slots.hidden=!!q.numeric;slots.dataset.kind=q.labels?'date':'sequence';slots.replaceChildren();q.answer.forEach((answer,index)=>{const slot=document.createElement('div');slot.className='suite-slot'+(index<position?' filled':index===position?' active':'');const caption=document.createElement('span');caption.textContent=q.labels?.[index]||'Passaggio '+(index+1);const value=document.createElement('strong');value.textContent=selected[index]||(q.labels?'Scegli':index===position?'?':'·');slot.append(caption,value);slots.append(slot);});
+ el('orientation-calendar').textContent=q.note|| (q.numeric?'Convenzione dell’esercizio: stagioni dal 21 del mese. Prossimo inizio: '+String(q.next.day)+'/'+String(q.next.month+1)+'/'+q.next.year+'.':'Convenzione dell’esercizio: primavera dal 21 marzo, estate dal 21 giugno, autunno dal 21 settembre, inverno dal 21 dicembre.');
+ const slots=el('orientation-slots');slots.hidden=!!q.numeric;slots.dataset.kind=q.kind||(q.labels?'date':'sequence');slots.replaceChildren();q.answer.forEach((answer,index)=>{const slot=document.createElement('div');slot.className='suite-slot'+(index<position?' filled':index===position?' active':'');const caption=document.createElement('span');caption.textContent=q.labels?.[index]||'Passaggio '+(index+1);const value=document.createElement('strong');value.textContent=selected[index]||(q.labels?'Scegli':index===position?'?':'·');slot.append(caption,value);slots.append(slot);});
  const choices=el('orientation-choices');choices.hidden=!!q.numeric;choices.replaceChildren();el('orientation-next').hidden=true;
  const numeric=el('orientation-number-form');numeric.hidden=!q.numeric||position===q.answer.length;
  if(position===q.answer.length){if(advanceTimer!==null)taskClock.clearTimeout(advanceTimer);advanceTimer=taskClock.setTimeout(advance,900);return;}

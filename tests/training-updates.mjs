@@ -61,7 +61,7 @@ function clock(w){let now=0,id=0;const jobs=new Map();w.Date.now=()=>now;w.setTi
 // Actual temporal orientation: complete all
 // advanced tasks through rendered boxes and retain correct/error totals.
 {
- const p=page('Orientamento temporale-spaziale.html'),w=p.w,advance=clock(w);Object.assign(w,model);evaluate(p,'shared/orientation-game.js');
+ const p=page('Orientamento temporale-spaziale.html'),w=p.w,advance=clock(w);Object.assign(w,model,{temporalTasks:()=>tasks});evaluate(p,'shared/orientation-game.js');
  const form=w.document.getElementById('orientation-form');const submit=()=>form.dispatchEvent(new w.Event('submit',{cancelable:true}));
  w.document.getElementById('orientation-date').value='2026-10-15';w.document.getElementById('orientation-level').value='advanced';submit();assert.equal(p.begins(),1);
  const answers=[['giovedì','15','ottobre','2026','autunno'],...tasks.map(t=>t.answer)];
@@ -72,7 +72,7 @@ function clock(w){let now=0,id=0;const jobs=new Map();w.Date.now=()=>now;w.setTi
   else for(const answer of answers[i])choose(answer);
   assert.equal(w.document.getElementById('orientation-next').hidden,true);await advance(900);
  }
- assert.equal(p.saved.length,1);assert.equal(p.saved[0].errors,5);assert.equal(p.saved[0].activitiesCompleted,5);assert.equal(p.saved[0].total,p.saved[0].correct+5);w.close();
+ assert.equal(p.saved.length,1);assert.equal(p.saved[0].errors,5);assert.equal(p.saved[0].activitiesCompleted,6);assert.equal(p.saved[0].total,p.saved[0].correct+5);w.close();
 }
 // Legacy controller execution: all combinations of base trail and direction.
 const secondary={alpha:'ABCDEFGHIJKLM'.split(''),reverse:'ZYXWVUTSRQPON'.split(''),months:['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set'],days:['Lun','Mar','Mer','Gio','Ven','Sab','Dom','Lun','Mar'],romans:['I','II','III','IV','V','VI','VII','VIII','IX'],compass:['N','E','S','O','NE','SE','SO','NO','N']};

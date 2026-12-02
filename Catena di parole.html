@@ -98,16 +98,16 @@
     </style>
 <link rel="stylesheet" href="shared/cognilab.css">
 <script src="shared/interface.js" defer></script>
-<script>window.CogniLabExercise={"id":"catena-parole","title":"Catena di parole","category":"Linguaggio","setup":"setup-container"};</script>
-<script src="shared/exercise-runtime.js?v=copy44"></script>
-<link rel="stylesheet" href="shared/language-legacy-access.css?v=language6"></head>
+<script>window.CogniLabExercise={"id":"catena-parole","title":"Catena di parole","category":"Linguaggio","setup":"setup-container","stimulusVersion":"chains12"};</script>
+<script src="shared/exercise-runtime.js?v=history12"></script>
+<link rel="stylesheet" href="shared/language-legacy-access.css?v=language6"><style>.chain-instruction{font-size:1rem;line-height:1.55;color:#36565c;margin:0 0 20px}.chain-reason{font-size:1rem;line-height:1.5;color:#2d6258;background:#edf7ef;padding:10px 14px;border-radius:12px;width:100%;text-align:center}</style><link rel="stylesheet" href="shared/word-chains.css?v=history12"></head>
 <body data-cognilab="exercise" class="cl-language-legacy text-slate-800 flex flex-col items-center justify-center min-h-screen p-4">
 
     <!-- Finestra Modale di Conferma Abbandono Personalizzata -->
     <div id="confirm-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[200] hidden items-center justify-center p-4">
         <div class="bg-white p-6 rounded-3xl border border-slate-200 max-w-sm w-full text-center shadow-lg transform scale-95 transition-transform duration-200" id="confirm-modal-card">
             <h3 class="text-lg font-bold text-slate-900 mb-2">Abbandonare la sessione?</h3>
-            <p class="text-sm text-slate-500 mb-6">I progressi della sessione corrente andranno perduti.</p>
+            <p class="text-sm text-slate-500 mb-6">La prova verrà salvata come interrotta. Potrai tornare alle impostazioni.</p>
             <div class="flex gap-3 justify-center">
                 <button onclick="window.closeConfirmModal()" class="button bg-slate-50 border border-slate-200 text-slate-800 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 transition-all flex-1">
                     Annulla
@@ -140,7 +140,7 @@
         </h1>
         <p class="text-slate-500 mb-10 text-base md:text-lg font-medium italic">"Esercita l'elasticità linguistica e l'associazione mentale"</p>
         
-        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-6">Seleziona un livello per iniziare</p>
+        <p class="chain-instruction">Ricostruisci la catena proposta usando le iniziali e il numero di lettere. Ogni parola si collega alla precedente e alla successiva. Altre associazioni possono avere senso: qui cerchiamo questa sequenza.</p><p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-6">Seleziona un livello per iniziare</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <!-- BASE -->
             <div class="flex flex-col justify-between bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-6 text-center transition-all duration-300 shadow-sm hover:shadow-md">
@@ -158,7 +158,7 @@
                 <div>
                     <span class="inline-block px-2.5 py-0.5 bg-amber-50 text-amber-700 text-xs font-bold rounded-full uppercase mb-3">Intermedio</span>
                     <h3 class="text-lg font-bold text-slate-800 mb-2">Concentrazione</h3>
-                    <p class="text-xs text-slate-500 mb-6">Associazioni che richiedono di confrontare più alternative.</p>
+                    <p class="text-xs text-slate-500 mb-6">Associazioni e parole con più significati.</p>
                 </div>
                 <button onclick="window.startGame('intermedio')" class="button w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition-colors shadow-sm shadow-amber-100">
                     Avvia
@@ -169,7 +169,7 @@
                 <div>
                     <span class="inline-block px-2.5 py-0.5 bg-rose-50 text-rose-700 text-xs font-bold rounded-full uppercase mb-3">Avanzato</span>
                     <h3 class="text-lg font-bold text-slate-800 mb-2">Livello avanzato</h3>
-                    <p class="text-xs text-slate-500 mb-6">Associazioni meno immediate tra le parole.</p>
+                    <p class="text-xs text-slate-500 mb-6">Doppi significati, locuzioni e passaggi più astratti.</p>
                 </div>
                 <button onclick="window.startGame('avanzato')" class="button w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition-colors shadow-sm shadow-rose-100">
                     Avvia
@@ -203,7 +203,7 @@
             </div>
         </div>
 
-        <div id="words-container" class="space-y-6"></div>
+        <p class="chain-instruction">Completa le parole collegate: usa iniziali e lunghezza.</p><div id="words-container"></div>
 
         <div class="mt-10 flex flex-col items-center">
             <button id="next-btn" class="button bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-12 rounded-xl text-base shadow-sm shadow-emerald-100 hidden uppercase tracking-wider">
@@ -250,13 +250,16 @@
 
     <!-- Persistenza gestita dal runtime condiviso CogniLab. -->
     <script type="module">
+import {chains as DB,drawChain,normalizeWord,chainLinks} from './shared/word-chains-model.mjs?v=history12';
 
 
 
         // --- Sintesi Audio ---
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+        const audioCtx = AudioContextClass?new AudioContextClass():null;
 
         function playSound(type) {
+            if(!audioCtx)return;
             if(window.CogniLabAudio?.handles(type)){window.CogniLabAudio.feedback(type);return;}
             const oscillator = audioCtx.createOscillator();
             const gainNode = audioCtx.createGain();
@@ -285,61 +288,14 @@
             }
         }
 
-        const DB = {
-            base: [
-                ["SOLE", "CALDO", "GHIACCIO", "FREDDO", "INVERNO", "NEVE", "MONTAGNA"],
-                ["PANE", "FRESCO", "ARIA", "PULITO", "SAPONE", "BAGNO", "DOCCIA"],
-                ["GATTO", "PELO", "LANA", "MAGLIONE", "CALDO", "FUOCO", "CAMINO"],
-                ["MARE", "SABBIA", "CASTELLO", "RE", "CORONA", "TESTA", "CAPPELLO"],
-                ["LIBRO", "PAGINA", "SCRITTURA", "PENNA", "INCHIOSTRO", "NERO", "NOTTE"],
-                ["CAFFÈ", "TAZZINA", "ZUCCHERO", "DOLCE", "TORTA", "FESTA", "REGALO"],
-                ["MELA", "ROSSA", "FRUTTO", "ALBERO", "RAMO", "FOGLIA", "VERDE"],
-                ["TRENO", "BINARIO", "STAZIONE", "VIAGGIO", "VALIGIA", "VACANZA", "ESTATE"],
-                ["PALLA", "GIOCO", "BAMBINO", "PARCO", "ERBA", "PRATO", "FIORE"],
-                ["ACQUA", "SETE", "BICCHIERE", "TAVOLA", "CENA", "PIATTO", "CUCINA"],
-                ["CASA", "PORTA", "CHIAVE", "SERRATURA", "FERRO", "METALLO", "ORO"],
-                ["LATTE", "BIANCO", "NUVOLA", "PIOGGIA", "OMBRELLO", "VENTO", "TEMPESTA"],
-                ["SCARPA", "PIEDE", "CAMMINO", "STRADA", "AUTO", "RUOTA", "BICICLETTA"],
-                ["OROLOGIO", "TEMPO", "MINUTO", "SECONDO", "PIATTO", "CENA", "FESTA"],
-                ["MUSICA", "CANZONE", "VOCE", "PAROLA", "LETTERA", "BUSTA", "POSTA"]
-            ],
-            intermedio: [
-                ["LINGUA", "PAROLA", "VOCABOLARIO", "INDICE", "BORSA", "MERCATO", "AFFARI"],
-                ["MISTERO", "OMBRA", "LUCE", "RIFLESSO", "SPECCHIO", "IMMAGINE", "FOTO"],
-                ["TEATRO", "PALCO", "SIPARIO", "ATTREZZO", "CHIAVE", "SERRATURA", "PORTA"],
-                ["STAMPA", "QUOTIDIANO", "NOTIZIA", "ULTIMA", "SPIAGGIA", "MARE", "ONDA"],
-                ["MUSICA", "SPETTACOLO", "PUBBLICO", "RELAZIONE", "COPPIA", "CUORE", "AMORE"],
-                ["MEMORIA", "ELEFANTE", "AVORIO", "BIANCO", "LATTE", "CENTRALE", "POLIZIA"],
-                ["GIUDICE", "LEGGE", "DIRITTO", "ROVESCIO", "TENNIS", "RETE", "SISTEMA"],
-                ["ORIZZONTE", "DISTANZA", "LONTANO", "VICINO", "CASA", "SICUREZZA", "ALLARME"],
-                ["ENERGIA", "CORRENTE", "FIUME", "VALLE", "MONTAGNA", "ALTA", "QUOTA"],
-                ["SCACCHI", "REGINA", "APE", "MIELE", "DOLCE", "ZUCCHERO", "VELENO"],
-                ["VIAGGIO", "METRO", "LINEA", "CONFINE", "STATO", "GOVERNO", "POTERE"],
-                ["NAVIGAZIONE", "PORTA", "ACCESSO", "PASSWORD", "SEGRETO", "CODICE", "FISSA"],
-                ["CIRCO", "PAGLIACCIO", "TRUCCO", "VISAGISTA", "ESTETISTA", "BELEZZA", "GRAZIA"]
-            ],
-            avanzato: [
-                ["ALGORITMO", "LOGICA", "DEDUZIONE", "INVESTIGATORE", "LENTE", "CONTATTO", "OCCHIO"],
-                ["PROSPETTIVA", "PUNTO", "RELAZIONE", "LEGAME", "NODO", "GOLA", "AMARO"],
-                ["METAMORFOSI", "CAMBIAMENTO", "STATO", "CIVILE", "ABITO", "SU MISURA", "PESO"],
-                ["ARCHITETTO", "PROGETTO", "FUTURO", "DESTINO", "CASUALITÀ", "ORDINE", "DISCIPLINA"],
-                ["SOCIETÀ", "CONTRATTO", "FIRMA", "AUTORE", "OPERA", "LIRICA", "VOCE"],
-                ["EVOLUZIONE", "SPECIE", "TIPO", "CARATTERE", "TRATTO", "PENNA", "STILO"],
-                ["LINGUISTICA", "SEMANTICA", "SIGNIFICATO", "PROFONDO", "ROSSO", "SANGUE", "FREDDO"],
-                ["ASTRONOMIA", "COSTELLAZIONE", "ORSA", "MAGGIORE", "ETÀ", "MEDIA", "VOTO"],
-                ["ECONOMIA", "VALUTA", "SCAMBIO", "OPINIONE", "PUBBLICA", "RELAZIONE", "STAMPA"],
-                ["BIOLOGIA", "CELLULA", "NUCLEO", "CENTRALE", "POLIZIA", "ORDINE", "ARCHIVIO"],
-                ["PARADOSSO", "TEMPO", "DIMENSIONE", "GRANDEZZA", "SPIRITO", "GUIDA", "TURISTICA"],
-                ["CHIMICA", "ELEMENTO", "TAVOLA", "PERIODICA", "DOVERE", "CRONACA", "NERA"],
-                ["GEOLOGIA", "STRATO", "ATMOSFERA", "PRESSIONE", "SANGUE", "FREDDO", "MARMO"]
-            ]
-        };
+        const bags={};
 
         let currentDiff = 'base';
+        let selectedGap=1;
         let sequence = [];
         let revealed = [];
         let hints = [];
-        let stats = { correct: 0, wrong: 0, startTime: 0, timerInterval: null };
+        let stats = { correct: 0, wrong: 0, firstTry:0,assisted:0, startTime: 0, timerInterval: null };
 
         const UI = {
             setup: document.getElementById('setup-container'),
@@ -367,12 +323,12 @@
         };
 
         window.startGame = (diff) => {
- window.CogniLabRun?.begin(typeof arguments === "undefined" ? null : arguments[0]);
+ window.CogniLabRun?.begin(diff);
 
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (audioCtx?.state === 'suspended') audioCtx.resume();
             currentDiff = diff;
             stats.correct = 0;
-            stats.wrong = 0;
+            stats.wrong = 0;stats.firstTry=0;stats.assisted=0;
             stats.startTime = Date.now();
             updateStatsUI();
             startTimer();
@@ -393,55 +349,39 @@
         };
 
         const loadNewSequence = () => {
-            const pool = DB[currentDiff];
-            sequence = pool[Math.floor(Math.random() * pool.length)].map(s => s.toUpperCase());
-            revealed = [sequence[0], null, null, null, null, null, sequence[6]];
+            sequence = drawChain(currentDiff,bags);
+            revealed = [sequence[0], null, null, null, null, null, sequence[6]];selectedGap=1;
             hints = new Array(7).fill(0);
             UI.nextBtn.classList.add('hidden');
             renderWords();
         };
 
         const renderWords = () => {
-            UI.words.innerHTML = '';
-            revealed.forEach((word, i) => {
-                const itemDiv = document.createElement('div');
-                itemDiv.className = 'w-full flex flex-col items-center gap-3 fade-in';
-                
-                if (word) {
-                    itemDiv.innerHTML = `
-                        <div class="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl text-center shadow-sm">
-                            <span class="text-xl md:text-2xl font-black text-slate-800 font-display tracking-wide">${word}</span>
-                        </div>
-                    `;
-                } else {
-                    const correctWord = sequence[i];
-                    const helpLetters = hints[i] + 1;
-                    const displayHint = correctWord.substring(0, helpLetters).padEnd(correctWord.length, '_');
-                    
-                    itemDiv.innerHTML = `
-                        <div class="w-full bg-white border border-slate-200 p-6 rounded-2xl shadow-sm space-y-4">
-                            <div class="text-center">
-                                <span class="text-2xl md:text-3xl font-black text-slate-300 tracking-[0.4em] font-display uppercase">
-                                    ${displayHint.split('').join(' ')}
-                                </span>
-                            </div>
-                            <div class="max-w-xs mx-auto w-full">
-                                <input type="text" placeholder="Scrivi la parola..." 
-                                    class="word-input" 
-                                    onkeydown="if(event.key === 'Enter') window.checkWord(this.value, ${i})">
-                            </div>
-                        </div>
-                    `;
-                }
-                UI.words.appendChild(itemDiv);
-            });
+            const retainFocus=document.activeElement?.id==='chain-answer';
+            UI.words.replaceChildren();
+            if(revealed[selectedGap]!==null)selectedGap=revealed.findIndex(word=>word===null);
+            const track=document.createElement('div');track.className='chain-track';
+            revealed.forEach((word,i)=>{const tile=document.createElement('button');tile.type='button';tile.className='chain-tile'+(word?' filled':'')+(i===selectedGap?' active':'');tile.disabled=Boolean(word);tile.textContent=word||sequence[i].slice(0,hints[i]+1).padEnd(sequence[i].length,'·');tile.setAttribute('aria-label',word||'Completa la parola '+(i+1));tile.setAttribute('aria-pressed',String(i===selectedGap));tile.onclick=()=>{selectedGap=i;renderWords();};track.append(tile);});UI.words.append(track);
+            if(selectedGap<0){const done=document.createElement('p');done.className='chain-done';done.textContent='Catena completata. Puoi provare la prossima.';UI.words.append(done);return;}
+            const editor=document.createElement('section');editor.className='chain-editor';
+            const title=document.createElement('h3');title.textContent='Completa la parola '+(selectedGap+1)+' di 7';
+            const hint=document.createElement('p');hint.className='chain-letters';hint.textContent=sequence[selectedGap].slice(0,hints[selectedGap]+1).padEnd(sequence[selectedGap].length,'·').split('').join(' ');
+            const label=document.createElement('label');label.textContent='Scrivi la parola evidenziata';label.htmlFor='chain-answer';
+            const answer=document.createElement('input');answer.id='chain-answer';answer.className='word-input';answer.type='text';answer.autocomplete='off';answer.spellcheck=false;answer.setAttribute('autocapitalize','characters');const slot=selectedGap;
+            answer.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();window.checkWord(answer.value,slot);}};
+            answer.oninput=()=>{if(normalizeWord(answer.value)===normalizeWord(sequence[slot]))window.checkWord(answer.value,slot);};
+            const check=document.createElement('button');check.type='button';check.className='chain-check';check.textContent='Controlla';check.onclick=()=>window.checkWord(answer.value,slot);
+            editor.append(title,hint,label,answer,check);
+            if(hints[slot]>=2){const clue=document.createElement('p');clue.className='chain-reason';clue.textContent='Collegamento: '+chainLinks[sequence.join('|')][slot-1];editor.append(clue);}
+            UI.words.append(editor);if(retainFocus)answer.focus({preventScroll:true});
         };
 
         window.checkWord = (val, i) => {
-            const guess = val.trim().toUpperCase();
-            if (guess === sequence[i]) {
+            if(!Number.isInteger(i)||i<1||i>5||revealed[i]!==null)return;
+            const guess = normalizeWord(val);if(!guess)return;
+            if (guess === normalizeWord(sequence[i])) {
                 revealed[i] = sequence[i];
-                stats.correct++;
+                stats.correct++;if(hints[i]===0)stats.firstTry++;else stats.assisted++;
                 playSound('success');
                 showMessage("ECCELLENTE!", "success");
                 if (revealed.every(w => w !== null)) UI.nextBtn.classList.remove('hidden');
@@ -474,7 +414,7 @@
             UI.game.classList.add('hidden');
             UI.report.classList.remove('hidden');
 
- window.CogniLabRun?.complete({correct:window.CogniLabRun.measure(()=>(stats.correct)),total:window.CogniLabRun.measure(()=>(stats.correct+stats.wrong)),errors:window.CogniLabRun.measure(()=>(stats.wrong))});
+ window.CogniLabRun?.complete({correct:window.CogniLabRun.measure(()=>(stats.correct)),total:window.CogniLabRun.measure(()=>(stats.correct+stats.wrong)),errors:window.CogniLabRun.measure(()=>(stats.wrong)),firstTry:stats.firstTry,assisted:stats.assisted});
 };
 
         window.confirmExit = () => {
@@ -497,6 +437,7 @@
 
         window.executeExit = () => {
             window.closeConfirmModal();
+            window.CogniLabRun?.interrupt({correct:stats.correct,total:stats.correct+stats.wrong,errors:stats.wrong,firstTry:stats.firstTry,assisted:stats.assisted});
             window.showSetup();
         };
 

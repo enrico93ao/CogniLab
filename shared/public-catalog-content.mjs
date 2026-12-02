@@ -15,6 +15,8 @@ export const descriptions={
 
 "dialoghi-quotidiani":["Esercitati con situazioni quotidiane e possibili risposte.", "Tre livelli, voce guida italiana e tentativi dichiarati, senza valutazione automatica della pronuncia."],
 "versi-suoni":["Guarda l’immagine e prova a ripetere il verso o il suono scritto.", "Tre livelli, voce guida italiana e tentativi dichiarati, senza valutazione automatica della pronuncia."],
+"eventi-cronologici":["Tocca gli eventi uno alla volta, dal più antico al più recente.", "Tre difficoltà, eventi di Italia ed Europa o di scienza e sport, aiuti facoltativi e avanzamento automatico. Non c’è un tempo limite."],
+"date-eventi":["Tocca prima un evento a sinistra e poi la sua data nella colonna a destra.", "Tre difficoltà, eventi di Italia ed Europa o di scienza e sport, aiuti facoltativi e avanzamento automatico. Non c’è un tempo limite."],
 "denominazione-visiva":["Guarda l’immagine e prova a dire il nome. Se ti serve, chiedi un indizio. Il nome resta nascosto finché non scegli di mostrarlo.", "Caratteri grandi, tre livelli e registrazione dei tentativi dichiarati, senza valutazione automatica della produzione orale."],
 "lettura-parole-nonparole":["Leggi ad alta voce ciò che compare. Le non parole sono sequenze inventate: non hanno un significato. Puoi chiedere un modello sonoro per le parole.", "Caratteri grandi, tre livelli e registrazione dei tentativi dichiarati, senza valutazione automatica della produzione orale."],
 "lettura-frasi":["Leggi la frase ad alta voce, con calma. Puoi evidenziare un gruppo di parole alla volta o ascoltare un modello.", "Caratteri grandi, tre livelli e registrazione dei tentativi dichiarati, senza valutazione automatica della produzione orale."],

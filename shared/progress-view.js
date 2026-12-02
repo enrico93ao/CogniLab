@@ -1,6 +1,6 @@
-import {exerciseById} from './exercise-catalog.mjs?v=rehab11';
+import {exerciseById} from './exercise-catalog.mjs?v=history12';
 import {groupKey} from './progress-model.mjs';
-import {summarizeResults} from './care-model.mjs?v=rehab11';
+import {summarizeResults} from './care-model.mjs?v=history12';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
 const metrics={accuracy:{label:'Accuratezza',unit:'%',direction:1,field:'accuracyPct'},time:{label:'Tempo medio di risposta',unit:'ms',direction:-1,field:'responseTimeMs'},errors:{label:'Errori',unit:'errori',direction:-1,field:'errors'},score:{label:'Punteggio',field:'score'}};
 function measure(r,key){const m=r.metrics||{},spec=metrics[key],value=m[spec.field];return typeof value==='number'&&Number.isFinite(value)?{value,unit:spec.unit||m.scoreUnit||'punti',direction:key==='score'?(m.scoreDirection==='lower'?-1:1):spec.direction}:null;}
