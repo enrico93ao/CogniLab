@@ -1,4 +1,4 @@
-import {createProgressView} from './progress-view.js?v=clinical14';
+import {createProgressView} from './progress-view.js?v=graph15';
 import {requireProfessional} from './clinical-access.js';
 import {errorCode} from './firebase-errors.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/9.22.1/firebase-auth.js';

@@ -5,7 +5,7 @@ import {auth} from './firebase-client.js';
 import {currentCareUser,patientWorkspace,checkCareStorage,professionalPatients,professionalPatient,registerManagedPatient,invitePatient,setConnection,assignProgram,sendAssignmentNotification,archiveProgram,setPatientArchived,startAssignedProgram,careError} from './care-store.js?v=history12';
 import {programProgress,resultsFromCare} from './care-model.mjs?v=history12';
 import {exercises,exerciseById} from './exercise-catalog.mjs?v=history12';
-import {createProgressView} from './progress-view.js?v=clinical14';
+import {createProgressView} from './progress-view.js?v=graph15';
 import {pendingCare,retryPending} from './progress-store.js';
 import {requireProfessional} from './clinical-access.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
