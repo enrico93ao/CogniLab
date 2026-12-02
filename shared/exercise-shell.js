@@ -2,7 +2,7 @@
   'use strict';
   const controls=document.getElementById('cl-focus-controls');
   controls.onclick=()=>{const open=document.body.classList.toggle('cl-show-controls');controls.setAttribute('aria-expanded',String(open));controls.textContent=open?'Nascondi comandi':'Mostra comandi';};
-  window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==document.getElementById('exercise-frame').contentWindow||event.data?.type!=='cognilab-exercise-state')return;document.body.classList.toggle('cl-running',event.data.running===true);document.body.classList.remove('cl-show-controls');controls.setAttribute('aria-expanded','false');controls.textContent='Mostra comandi';});
+  window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==document.getElementById('exercise-frame').contentWindow||event.data?.type!=='cognilab-exercise-state')return;if(event.data.running===true){startTrainingTimer();}document.body.classList.toggle('cl-running',event.data.running===true);document.body.classList.remove('cl-show-controls');controls.setAttribute('aria-expanded','false');controls.textContent='Mostra comandi';});
   const frame = document.getElementById('exercise-frame');
   const error = document.getElementById('cl-load-error');
   const title = document.getElementById('cl-exercise-title');
@@ -75,12 +75,16 @@
   }
   const username = localStorage.getItem('hub_username') || 'Ospite';
   document.getElementById('user-display').textContent = (localStorage.getItem('hub_mode') === 'clinical' ? 'Clinico: ' : 'Utente: ') + username;
+  function startTrainingTimer() {
+    if(new URLSearchParams(location.search).has('configure'))return;
+    const start=Number(localStorage.getItem('cognilab.training_timer_start'));
+    if(!Number.isFinite(start)||start<=0||start>Date.now())localStorage.setItem('cognilab.training_timer_start',String(Date.now()));
+    updateTimer();
+  }
   function updateTimer() {
-    let start = Number(localStorage.getItem('global_timer_start'));
-    if (!Number.isFinite(start) || start <= 0 || start > Date.now()) {
-      start = Date.now(); localStorage.setItem('global_timer_start', String(start));
-    }
-    const elapsed = Math.floor((Date.now() - start) / 1000);
+    const start = Number(localStorage.getItem('cognilab.training_timer_start'));
+    const elapsed = Number.isFinite(start) && start > 0 && start <= Date.now()
+      ? Math.floor((Date.now() - start) / 1000) : 0;
     document.getElementById('global-timer').textContent = [Math.floor(elapsed/3600), Math.floor(elapsed/60)%60, elapsed%60].map(n => String(n).padStart(2,'0')).join(':');
   }
   updateTimer(); const interval = setInterval(updateTimer, 1000);

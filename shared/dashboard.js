@@ -17,13 +17,13 @@ help.textContent='Puoi inviare le risposte senza collegarle al tuo account perso
 feedbackOption.after(help);
 let feedbackSubmissionId=crypto.randomUUID(),feedbackSent=false,closingSessionPromise=null;
 function returnToLanding(){
- localStorage.removeItem('global_timer_start');
+ localStorage.removeItem('global_timer_start');localStorage.removeItem('cognilab.training_timer_start');
  const uid=auth.currentUser?.uid;
  if(uid){sessionStorage.removeItem('cognilab.session.'+uid);sessionStorage.removeItem('cognilab.plan.'+uid);}
  location.href='index.html';
 }
 function closeCurrentSession(){
- if(!closingSessionPromise)closingSessionPromise=finishSession().then(()=>{localStorage.removeItem('global_timer_start');}).catch(error=>{
+ if(!closingSessionPromise)closingSessionPromise=finishSession().then(()=>{localStorage.removeItem('global_timer_start');localStorage.removeItem('cognilab.training_timer_start');}).catch(error=>{
    notice.hidden=false;notice.textContent='La chiusura della sessione non è stata completata. '+friendlyError(error);
    closingSessionPromise=null;
  });
