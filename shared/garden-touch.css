@@ -1,0 +1,14 @@
+/* The top-anchored drawer must not retain its shared bottom anchor:
+   that creates an invisible hit area over the right-hand garden cells. */
+body.suite[data-instrument='garden'] .cl-assist-bar{
+ bottom:auto;height:auto;pointer-events:none;
+}
+body.suite[data-instrument='garden'] .cl-assist-bar>summary,
+body.suite[data-instrument='garden'] .cl-assist-commands{
+ pointer-events:auto;
+}
+/* This drawer is above the board, so expand downward into the viewport. */
+body.suite[data-instrument='garden'] .cl-assist-commands{
+ top:calc(100% + 6px);bottom:auto;
+ max-height:calc(var(--task-h,100dvh) - 76px);overflow-y:auto;
+}
