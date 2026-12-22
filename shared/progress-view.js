@@ -67,9 +67,10 @@ export function createProgressView(host,{title='I miei progressi'}={}){
   if(summary.lastActivity)overview.append(el('p','Ultimo esercizio completato: '+formatDate(summary.lastActivity),'care-last-activity'));
   areas.replaceChildren(el('h3','Aree cognitive coinvolte'));
   if(!summary.areas.length){areas.append(el('p','Le aree compariranno dopo il primo esercizio completato.','care-muted'));return;}
-  const grid=el('div',undefined,'care-area-grid');areas.append(grid);
+  const grid=el('div',undefined,'care-area-grid');
+  window.CogniLabPatients?.renderDistribution(areas,summary.areas,name=>{for(const tile of grid.children)tile.hidden=Boolean(name)&&tile.dataset.area!==name;if(name){const keys=summary.areas.find(a=>a.name===name)?.keys||[];const match=[...group.options].reverse().find(o=>keys.includes(o.value));if(match){group.value=match.value;metric.value='accuracy';draw();}}});areas.append(grid);
   for(const area of summary.areas){
-   const tile=el('article',undefined,'care-area-tile');tile.append(el('h4',area.name),el('strong',String(area.exercises),'care-area-total'),el('p',area.exercises===1?'esercizio completato':'esercizi completati','care-muted'));
+   const tile=el('article',undefined,'care-area-tile');tile.dataset.area=area.name;tile.append(el('h4',area.name),el('strong',String(area.exercises),'care-area-total'),el('p',area.exercises===1?'esercizio completato':'esercizi completati','care-muted'));
    const total=area.up+area.same+area.down;
    if(total){tile.append(trendBar(area));const legend=el('div',undefined,'care-trend-legend');for(const [key,label] of [['up','in aumento'],['same','stabili'],['down','in diminuzione']])if(area[key])legend.append(el('span',area[key]+' '+label,key));tile.append(legend);}
    else tile.append(el('p','Andamento ancora da confrontare','care-muted'));
