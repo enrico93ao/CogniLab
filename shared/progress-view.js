@@ -11,7 +11,7 @@ const settingText=r=>Object.entries(r.settings||{}).filter(([key])=>key!=='stimu
 function trialDetails(r){const m=r.metrics||{};if(m.oralAssessment==='not-assessed')return (m.listened??0)+' ascoltati · '+(m.practiced??0)+' prove con tentativo dichiarato · '+(m.assisted??0)+' con aiuto · correttezza non valutata';const parts=[];if(Number.isInteger(m.firstTry))parts.push(m.firstTry+' al primo tentativo');if(Number.isInteger(m.assisted))parts.push(m.assisted+' con aiuto');if(Number.isInteger(m.replays))parts.push(m.replays+' riascolti');return parts.join(' · ')||'—';}
 export function createProgressView(host,{title='I miei progressi'}={}){
  host.classList.add('care-progress','care-card');
- const heading=el('div',undefined,'care-section-heading');heading.append(el('div','NEL TEMPO','care-eyebrow'),el('h2',title));host.append(heading);
+ const heading=el('div',undefined,'care-section-heading');heading.append(el('div','RIEPILOGO DEL PERCORSO','care-eyebrow'),el('h2',title));host.append(heading);
  const description=el('p','Confronta lo stesso esercizio con le stesse impostazioni. I dati descrivono le prove svolte e non costituiscono una valutazione clinica.','care-muted');host.append(description);
  const status=el('p','Caricamento dei risultati…','care-load-status');status.setAttribute('role','status');host.append(status);
  const stats=el('div',undefined,'care-stats');host.append(stats);
@@ -26,12 +26,13 @@ export function createProgressView(host,{title='I miei progressi'}={}){
  const details=el('details',undefined,'care-history');details.append(el('summary','Storico delle prove'));const scroll=el('div',undefined,'care-table-scroll'),table=el('table'),thead=el('thead'),tr=el('tr');
  for(const text of ['Data','Esercizio','Accuratezza','Errori','Durata','Stato','Dettagli della prova']){const th=el('th',text);th.scope='col';tr.append(th);}thead.append(tr);const tbody=el('tbody');table.append(thead,tbody);scroll.append(table);details.append(scroll);host.append(details);
  const detailPanel=el('details',undefined,'care-progress-details');detailPanel.append(el('summary','Cambia esercizio, indicatore o consulta lo storico'));for(const n of [description,filters,settings,details])detailPanel.append(n);host.append(detailPanel);
- const graphic=el('section',undefined,'care-visible-graphic'),graphicTitle=el('h3','Andamento nel tempo'),graphicCaption=el('p',undefined,'care-muted');graphic.append(graphicTitle,graphicCaption,trend,chart);host.insertBefore(graphic,detailPanel);
+ const graphic=el('section',undefined,'care-visible-graphic'),graphicTitle=el('h3','Andamento nel tempo'),graphicCaption=el('p',undefined,'care-muted');graphic.append(graphicTitle,graphicCaption,trend,chart);host.insertBefore(graphic,areas);
+ const changeView=el('button','Scegli esercizio e indicatore','care-change-view');changeView.type='button';changeView.onclick=()=>{detailPanel.open=true;group.focus();};graphic.append(changeView);
 
  let results=[],context={};
  function draw(){
   const selected=results.filter(r=>r.status==='completed'&&groupKey(r)===group.value),latest=selected.at(-1);
-  graphic.hidden=!results.length;graphicCaption.textContent=latest?(latest.title+' · '+metrics[metric.value].label+' · '+(group.selectedOptions[0]?.textContent.split(' · ').slice(1).join(' · ')||'stesse impostazioni')):'';
+  graphic.hidden=!results.length;changeView.hidden=!group.options.length;graphicCaption.textContent=latest?(latest.title+' · '+metrics[metric.value].label+' · '+(group.selectedOptions[0]?.textContent.split(' · ').slice(1).join(' · ')||'stesse impostazioni')):'';
   settings.textContent=latest?'Impostazioni: '+(settingText(latest)||'predefinite'):'';
   const cutoff=period.value==='all'?-Infinity:Date.now()-Number(period.value)*86400000;
   let series=selected.filter(r=>new Date(r.finishedAt).getTime()>=cutoff&&measure(r,metric.value));
