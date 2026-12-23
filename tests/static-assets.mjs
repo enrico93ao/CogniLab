@@ -1,5 +1,5 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
-const require=createRequire(import.meta.url);const {JSDOM}=require('jsdom');
+const require=createRequire(import.meta.url);const {JSDOM}=require(process.env.COGNILAB_QA_JSDOM||'jsdom');
 const root=new URL('../',import.meta.url),read=p=>fs.readFileSync(new URL(p,root),'utf8');
 const pages=fs.readdirSync(root).filter(p=>p.endsWith('.html'));let count=0;
 const css=read('assets/vendor/exercise-utilities-3.4.17.css');

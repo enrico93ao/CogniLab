@@ -1,5 +1,5 @@
-import {deckFor,optionsFor,letterTiles,shuffle} from './language-suite-model.mjs?v=images10';
-import {picture,sceneMarkup} from './language-pictures.mjs?v=images10';
+import {deckFor,optionsFor,letterTiles,shuffle} from './language-suite-model.mjs?v=ux20';
+import {picture,sceneMarkup} from './language-pictures.mjs?v=ux20';
 import {ItalianVoice} from './italian-voice.mjs';
 const el=id=>document.getElementById(id),mode=document.body.dataset.languageMode,voice=new ItalianVoice(),clock=new window.CogniLabTaskClock();
 let running=false,paused=false,solved=false,index=0,deck=[],stats,roundErrors=0,assisted=false,heard=false,selected=[],tiles=[],sceneOrder=[],generation=0,advanceTimer=null;

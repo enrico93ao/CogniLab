@@ -17,7 +17,7 @@ for(const file of pages){
   if(!select.disabled&&radios.length>1){radios.at(-1).click();assert.equal(select.value,radios.at(-1).value);assert.equal(changes,1);}
   select.disabled=true;await Promise.resolve();assert.ok(radios.every(input=>input.disabled));
  }
- assert.ok(read(file).includes('shared/menu-controls.js?v=controls6'));
+ assert.ok(read(file).includes('shared/menu-controls.js?v=ux20'));
  if(file==='Orientamento temporale-spaziale.html')assert.equal(w.document.querySelector('#orientation-level-settings select').id,'orientation-level');
  if(file==='Attenzione alternata.html')assert.equal(w.document.querySelectorAll('input[name=trail-kind]').length,8);
  const runtime=read('shared/exercise-runtime.js');const start=runtime.indexOf('const settings=()=>'),end=runtime.indexOf(' const makeResult=',start);

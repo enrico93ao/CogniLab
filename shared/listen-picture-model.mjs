@@ -47,6 +47,8 @@ export const words=[
  ['Schiaccianoci','cucina']
 ].map(([name,group])=>({name,group}));
 export const levels={base:{count:2},intermedio:{count:4},avanzato:{count:6}};
+
+for(const [name,group] of [["Cane", "oggetti"], ["Gatto", "oggetti"], ["Treno", "oggetti"], ["Fiore", "oggetti"], ["Letto", "oggetti"], ["Calzino", "oggetti"], ["Pettine", "oggetti"], ["Spugna", "oggetti"], ["Sapone", "oggetti"], ["Occhiali", "oggetti"], ["Cucchiaio", "oggetti"], ["Apriscatole", "oggetti"], ["Colino", "oggetti"], ["Schiumarola", "oggetti"], ["Binocolo", "oggetti"], ["Compasso", "oggetti"], ["Pialla", "oggetti"], ["Incudine", "oggetti"], ["Manovella", "oggetti"], ["Morsa", "oggetti"], ["Cucitrice", "oggetti"], ["Campanello", "oggetti"], ["Termometro", "oggetti"]]){if(!words.some(w=>w.name===name))words.push({name,group});}
 export function shuffle(items,random=Math.random){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 export function makeDeck(count,random=Math.random){return shuffle(words,random).slice(0,Math.max(0,Math.floor(count)));}
 export function choicesFor(target,level,random=Math.random){const count=(levels[level]||levels.base).count,others=words.filter(w=>w.name!==target.name);let distractors;

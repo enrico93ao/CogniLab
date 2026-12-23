@@ -1,0 +1,57 @@
+/* Shared setup presentation. Native controls remain the saved configuration source. */
+.cl-unified-menu{--menu-blue:#1659d8;--menu-ink:#17345b;color:var(--menu-ink);font-size:clamp(1rem,1.3vw,1.15rem);line-height:1.5;max-width:100%;box-sizing:border-box}
+.cl-unified-menu h1,.cl-unified-menu h2{color:#14335f;line-height:1.15;letter-spacing:-.025em}
+.cl-unified-menu label,.cl-unified-menu legend{font-weight:650;color:#19395e}
+.cl-unified-menu .cl-menu-group{min-width:0;margin:16px 0;padding:16px;border:1px solid #d5e0f0;border-radius:20px;background:#f5f8ff;text-align:left}
+.cl-unified-menu .cl-menu-group legend{padding:0 6px;font-size:1.06rem}
+.cl-unified-menu .cl-menu-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.cl-unified-menu .cl-menu-option{display:flex;align-items:center;gap:10px;padding:12px;min-height:54px;border:2px solid #d6e0ef;border-radius:14px;background:white;cursor:pointer;font-size:1rem;text-align:left;overflow-wrap:anywhere;box-sizing:border-box}
+.cl-unified-menu .cl-menu-option:has(input:checked){background:#eaf1ff;border-color:#1659d8;color:#103b84;box-shadow:0 3px 12px #1659d814}
+.cl-unified-menu .cl-menu-option:has(input:disabled){opacity:.55;cursor:not-allowed}
+.cl-unified-menu input[type=radio],.cl-unified-menu input[type=checkbox]{appearance:auto;width:23px;height:23px;min-width:23px;accent-color:#1659d8;margin:0;cursor:pointer}
+.cl-unified-menu input[type=range]{accent-color:#1659d8;min-height:36px;width:100%}
+.cl-unified-menu select:not([hidden]),.cl-unified-menu input[type=number]{font:inherit;min-height:48px;max-width:100%;padding:10px;border:1px solid #b6c8e3;border-radius:12px;background:white;color:#19395e}
+.cl-unified-menu .cl-menu-icon{display:none}.cl-unified-menu .cl-menu-switch{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 12px;border-radius:12px;background:#f0f5ff;cursor:pointer}
+.cl-unified-menu .cl-menu-choice{min-height:48px;border-radius:14px!important;font-size:1.05rem!important}
+.cl-unified-menu .cl-menu-choice[aria-pressed=true]{outline:3px solid #1659d8;outline-offset:2px}
+.cl-unified-menu :focus-visible{outline:3px solid #1f67e7;outline-offset:4px}
+.cl-unified-menu .circle-session-settings{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.cl-explicit-instructions{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:clamp(20px,4vw,36px);border:1px solid #c6d6ef;border-radius:24px;color:#14335f;background:white;box-sizing:border-box;overflow:auto}
+.cl-explicit-instructions::backdrop{background:#102e60a6}.cl-explicit-instructions .cl-guidance-title{font-size:clamp(1.3rem,3vw,1.8rem);font-weight:750;color:#1659d8;margin-top:0}.cl-explicit-instructions h2{font-size:clamp(1.5rem,4vw,2rem);color:#14335f}.cl-explicit-instructions li{font-size:clamp(1.18rem,2.7vw,1.5rem);line-height:1.45;margin:14px 0}.cl-explicit-instructions .cl-guidance-config{padding:14px;border-radius:14px;background:#edf3ff;font-size:1.05rem;line-height:1.6;color:#25496c}.cl-explicit-instructions button{min-height:50px;font-size:1.15rem}
+/* Temporal orientation: completed answers stay as readable as the current one. */
+.orientation-wide #orientation-game{background:#f4f7ff;border:1px solid #d5e2f5;border-radius:24px;padding:clamp(12px,2vw,24px);gap:14px}
+.orientation-wide #orientation-title{font-size:clamp(1.5rem,3vw,2.2rem);color:#14335f;line-height:1.2;text-align:center}
+.orientation-wide #orientation-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;justify-content:center;align-content:center;width:100%}
+.orientation-wide #orientation-slots .suite-slot{padding:12px 8px;min-height:78px;background:white;border:2px solid #cfdbed;border-radius:16px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.orientation-wide #orientation-slots .suite-slot span{font-size:clamp(.85rem,1.2vw,1rem);color:#526a85}
+.orientation-wide #orientation-slots .suite-slot strong{font-size:clamp(1.15rem,2vw,1.55rem);line-height:1.15;color:#183d6b;overflow-wrap:anywhere;text-align:center}
+.orientation-wide #orientation-slots .suite-slot.filled{background:#e7f6ed;border-color:#95cbb0}.orientation-wide #orientation-slots .suite-slot.active{background:#e9f0ff;border-color:#1659d8;box-shadow:0 0 0 3px #1659d817}
+.orientation-wide #orientation-choices{display:grid;grid-template-columns:repeat(var(--orientation-columns,3),minmax(0,1fr));gap:12px;justify-content:center;align-items:stretch;width:100%}
+.orientation-wide #orientation-choices button{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:9px;font-size:clamp(1.15rem,2.2vw,1.6rem);padding:14px;min-height:64px;border:2px solid #cedcf0;border-radius:17px;background:white;color:#173b69}
+.orientation-wide #orientation-choices button svg,.orientation-wide #orientation-choices button .orientation-choice-icon{margin:0 auto;align-self:center;float:none}
+.orientation-wide #orientation-slots[data-kind=holidays]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.orientation-wide #orientation-calendar{font-size:1rem;line-height:1.4;color:#516982}
+/* Square, centered photographic frames share one measured crop per subject. */
+.oral-photo.photo-framed{background-image:none!important;background-color:#fff;display:block;aspect-ratio:1;border-radius:20px;overflow:hidden;padding:0;flex-shrink:0}
+.oral-photo.photo-framed svg{width:100%!important;height:100%!important;display:block;max-width:none!important;margin:0!important;transform:none!important}
+.rehab-enhanced #oral-picture{display:flex;justify-content:center;width:100%;min-height:0}.rehab-enhanced #oral-picture .photo-framed{width:min(100%,var(--rehab-photo,320px));height:auto;max-height:100%}
+.language-premium[data-language-mode=spell] .language-stimulus .language-object-wrap{max-width:min(var(--lp-target-size,220px),240px)}
+.language-premium .language-stimulus .photo-framed{width:100%;max-width:var(--lp-target-size,240px)}
+/* H task: decoration does not alter the canvas coordinate system. */
+body[data-cancellation-premium] #welcome-screen{background:linear-gradient(145deg,#fff,#edf3ff);border:1px solid #d1def2;border-radius:26px;box-shadow:0 16px 48px #163c7020;padding:clamp(18px,3vw,36px)}
+body[data-cancellation-premium] #welcome-screen h1{font-size:clamp(1.9rem,4vw,3rem);color:#14335f}
+body[data-cancellation-premium] #game-screen{background:#fff;border:1px solid #d1def2;border-radius:22px;box-shadow:0 10px 30px #163c7012}
+body[data-cancellation-premium] #canvas-scroll{border:2px solid #cbd9ed;border-radius:16px;background:white}
+/* Shopping: visual products and counting task use the available width. */
+.shopping .products{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.shopping .products li,.shopping .product{font-size:clamp(1.15rem,1.8vw,1.4rem);padding:12px;gap:8px;min-height:150px}
+.shopping .product-visual{display:grid;place-items:center;width:clamp(80px,11vw,125px);height:clamp(80px,11vw,125px);background:white!important;border-radius:16px}
+.shopping .product-visual>.photo-framed{width:100%;height:100%;border-radius:14px}.shopping .product-visual>svg{width:100%;height:100%}
+.shopping .dots{box-sizing:border-box;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,3vw,30px);width:min(100%,650px);padding:clamp(18px,4vw,36px);margin:18px auto}
+.shopping .dot{width:100%;height:auto;aspect-ratio:1;max-width:85px;justify-self:center}.shopping .answers{flex-wrap:wrap}.shopping .answers button{font-size:1.7rem;min-width:68px;min-height:62px}
+@media(max-width:680px){.cl-unified-menu .circle-session-settings{grid-template-columns:1fr}.orientation-wide #orientation-slots{grid-template-columns:repeat(3,minmax(0,1fr))}.orientation-wide #orientation-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.orientation-wide #orientation-slots .suite-slot{padding:8px 4px;min-height:66px}.orientation-wide #orientation-slots .suite-slot strong{font-size:1.1rem}.shopping .products{grid-template-columns:repeat(3,minmax(0,1fr))}.shopping .products li,.shopping .product{min-height:120px;padding:8px;font-size:1.05rem}.shopping .product-visual{width:72px;height:72px}}
+@media(max-width:380px){.shopping .products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:650px){.orientation-wide #orientation-slots .suite-slot{min-height:54px;padding:6px}.orientation-wide #orientation-choices button{min-height:48px;padding:9px}.rehab-enhanced #oral-picture .photo-framed{max-width:min(var(--rehab-photo,200px),30dvh)}}
+
+.orientation-wide #orientation-slots[data-kind=date]{grid-template-columns:repeat(var(--orientation-slots,5),minmax(0,1fr))}.orientation-wide #orientation-slots[data-kind=holidays] strong{font-size:clamp(1.15rem,2vw,1.55rem)}
+@media(max-width:680px){.orientation-wide #orientation-slots[data-kind=date]{grid-template-columns:repeat(3,minmax(0,1fr))}.orientation-wide #orientation-slots[data-kind=holidays]{grid-template-columns:repeat(2,minmax(0,1fr))}}

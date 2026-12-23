@@ -20,7 +20,7 @@
   const prompt=stage.querySelector('.language-prompt,.listen-prompt'),status=stage.querySelector('.language-status,.listen-status'),actions=stage.querySelector(':scope>.language-actions,:scope>.listen-actions'),error=stage.querySelector('.language-audio-error,.listen-audio-error'),stimulus=stage.querySelector('.language-stimulus');
   const mainSpace=px(main,'paddingTop')+px(main,'paddingBottom');
   const gap=px(stage,'rowGap');let available=viewport-mainSpace-height(hud)-height(prompt)-height(status)-height(actions)-height(error)-gap*5;
-  set('--lp-target-size',small?Math.min(100,width*.28):Math.min(235,Math.max(130,available-50)));
+  set('--lp-target-size',small?Math.min(200,width*.5,Math.max(110,available*.36)):Math.min(310,Math.max(180,available-65)));
   if(small&&visible(stimulus)&&stimulus.children.length)available-=height(stimulus)+gap;
   const grid=stage.querySelector('.language-grid,.listen-grid');
   if(grid&&grid.children.length){const cols=Math.max(1,getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length),rows=Math.ceil(grid.children.length/cols),card=grid.children[0];const caption=card.querySelector('.language-caption,.listen-label');const room=(available-gap*(rows-1))/rows-px(card,'paddingTop')-px(card,'paddingBottom')-height(caption)-12;const horizontal=card.clientWidth-px(card,'paddingLeft')-px(card,'paddingRight');set('--lp-choice-size',Math.max(84,Math.min(230,horizontal,room)));}

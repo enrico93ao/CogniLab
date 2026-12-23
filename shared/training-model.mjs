@@ -1,5 +1,5 @@
 import {holidayTask} from './history-model.mjs?v=history12';
-export const LETTERS='ABCDEFGHIJKLMNOP'.split('');
+export const LETTERS='ABCDEFGHILMNOP'.split('');
 export const MONTHS=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 export const SEASONS=['primavera','estate','autunno','inverno'];
 export const NOTES=['Do','Re','Mi','Fa','Sol','La','Si','Do'];

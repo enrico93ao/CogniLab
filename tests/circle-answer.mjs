@@ -14,7 +14,7 @@ w.startRound();assert.match(w.document.getElementById('instruction-box').innerTe
 run("gameState.phase='answer'");field.value=String(run('gameState.continuousTargetSum'));w.submitNumber();assert.equal(run('gameState.sumHint'),null);
 // Dense and narrow play areas, including a constant RNG that forces the fallback.
 for (const [width,height] of [[240,180],[280,260],[320,300],[700,300],[1024,500]]) {
- for (let count=2;count<=10;count++) {
+ for (let count=2;count<=21;count++) {
   for (let repeat=0;repeat<15;repeat++) {
    const original=w.Math.random;if(repeat===0)w.Math.random=()=>0.5;
    const layout=w.stimulusLayout(count,width,height);
@@ -27,5 +27,8 @@ for (const [width,height] of [[240,180],[280,260],[320,300],[700,300],[1024,500]
   }
  }
 }
-assert.ok(w.document.getElementById('select-gameplay').textContent.includes('5 prove, massimo 2 minuti'));
-dom.window.close();console.log('PASS: multi-digit totals 12/20/123, keypad editing, Enter, validation, no premature/double submission, menu/expiry cancellation result metrics and 675 non-overlapping layouts (including forced fallback).');
+assert.ok(w.document.getElementById('select-gameplay').textContent.includes('prove e durata impostabili'));
+// New dense levels and prescribed round count use the same answer/save lifecycle.
+for(const level of ['expert','challenge']){w.returnToMenu();w.document.getElementById('select-level').value=level;w.document.getElementById('select-gameplay').value='reset';w.document.getElementById('circle-rounds').value='10';w.startGame();assert.equal(run('gameState.maxRounds'),10);const count=run('gameState.targetCount');assert.ok(count>=(level==='expert'?6:10)&&count<=(level==='expert'?9:14));assert.equal(w.document.querySelectorAll('#stimulus-area .shape').length,count+(level==='expert'?4:7));}
+w.returnToMenu();w.document.getElementById('circle-rounds').value='30';w.startGame();assert.equal(run('gameState.maxRounds'),30);
+dom.window.close();console.log('PASS: multi-digit totals 12/20/123, keypad editing, Enter, validation, no premature/double submission, menu/expiry cancellation result metrics and 1500 non-overlapping layouts up to 21 stimuli; new difficulty levels and 30-trial setting (including forced fallback).');

@@ -1,4 +1,4 @@
-import {NOTES,FREQUENCIES,cellFrequency,melody,extendMelody} from './training-model.mjs';
+import {NOTES,FREQUENCIES,cellFrequency,melody,extendMelody} from './training-model.mjs?v=ux20';
 const el=id=>document.getElementById(id),piano=document.body.dataset.instrument==='piano';
 let audio,playing=false,accepting=false,generation=0,deadline=0,timer,phrase=[],expected=[],cursor=0,length=1,roundErrors=0,stats;
 const keys=[];const taskClock=new window.CogniLabTaskClock();

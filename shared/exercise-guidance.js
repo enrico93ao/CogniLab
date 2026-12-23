@@ -6,8 +6,8 @@
 "serie-figure":["Osserva le figure da sinistra a destra. Cerca la regola che le collega e scegli la figura che viene dopo.", "Tocca una delle figure proposte. Se sbagli puoi provare un’altra risposta.", "La risposta corretta fa avanzare automaticamente. Un suggerimento mostra la regola e viene registrato come aiuto."],
 "dialoghi-quotidiani":["Leggi la situazione e prova una risposta utile. La frase proposta è un esempio, non l’unica risposta possibile.", "Puoi riascoltare, riprovare o passare. Il sito registra i tentativi dichiarati, senza valutare la pronuncia.", "Con gli aiuti graduali sono previsti tre passaggi; puoi sempre richiedere nuovamente il modello."],
 "versi-suoni":["Guarda l’immagine, ascolta la voce guida e ripeti l’onomatopea. La voce non riproduce registrazioni di animali o rumori reali.", "Puoi riascoltare, riprovare o passare. Il sito registra i tentativi dichiarati, senza valutare la pronuncia.", "Dopo i tentativi impostati si passa automaticamente alla prossima immagine."],
-"eventi-cronologici":["Tocca gli eventi uno alla volta, dal più antico al più recente.", "Tre difficoltà, eventi di Italia ed Europa o di scienza e sport, aiuti facoltativi e avanzamento automatico. Non c’è un tempo limite."],
-"date-eventi":["Tocca prima un evento a sinistra e poi la sua data nella colonna a destra.", "Tre difficoltà, eventi di Italia ed Europa o di scienza e sport, aiuti facoltativi e avanzamento automatico. Non c’è un tempo limite."],
+"eventi-cronologici":["Se sbagli puoi correggere la sequenza; la risposta corretta fa avanzare automaticamente.", "Tocca gli eventi uno alla volta, dal più antico al più recente.", "Tre difficoltà, eventi di Italia ed Europa o di scienza e sport, aiuti facoltativi e avanzamento automatico. Non c’è un tempo limite."],
+"date-eventi":["Dopo ogni abbinamento corretto, collega gli elementi rimasti. Puoi correggere gli errori.", "Tocca prima un evento a sinistra e poi la sua data nella colonna a destra.", "Tre difficoltà, eventi di Italia ed Europa o di scienza e sport, aiuti facoltativi e avanzamento automatico. Non c’è un tempo limite."],
 "denominazione-visiva":["Guarda l’immagine e prova a dire il nome. Se ti serve, chiedi un indizio. Il nome resta nascosto finché non scegli di mostrarlo.", "Puoi riprovare o chiedere un aiuto. Il pulsante Ho provato registra un tentativo dichiarato, non una risposta valutata.", "Dopo i tentativi impostati, il prossimo stimolo compare automaticamente. Questa volta passo consente di proseguire senza dichiarare un tentativo."],
   "lettura-parole-nonparole":["Leggi ad alta voce ciò che compare. Le non parole sono sequenze inventate: non hanno un significato. Puoi chiedere un modello sonoro per le parole.", "Puoi riprovare o chiedere un aiuto. Il pulsante Ho provato registra un tentativo dichiarato, non una risposta valutata.", "Dopo i tentativi impostati, il prossimo stimolo compare automaticamente. Questa volta passo consente di proseguire senza dichiarare un tentativo."],
   "lettura-frasi":["Leggi la frase ad alta voce, con calma. Puoi evidenziare un gruppo di parole alla volta o ascoltare un modello.", "Puoi riprovare o chiedere un aiuto. Il pulsante Ho provato registra un tentativo dichiarato, non una risposta valutata.", "Dopo i tentativi impostati, il prossimo stimolo compare automaticamente. Questa volta passo consente di proseguire senza dichiarare un tentativo."],
@@ -63,11 +63,11 @@
  function steps(){
   const id=window.CogniLabExercise?.id,base=[...(guides[id]||['Leggi la consegna nell’area di gioco.','Osserva gli stimoli prima di rispondere.','Usa i comandi indicati, una risposta alla volta.'])];
   if(id==='attenzione-alternata'){
-   const type=document.getElementById('trail-type')?.value,reverse=document.getElementById('trail-order')?.value==='inverse';
+   const type=document.getElementById('trail-type')?.value||document.querySelector('input[name=trail-kind]:checked')?.value,reverse=document.getElementById('trail-order')?.value==='inverse';
    if(type==='letters')base[0]=reverse?'Tocca le lettere all’indietro: P, O, N e così via fino ad A.':'Tocca le lettere in ordine alfabetico: A, B, C e così via fino a P.';
    else if(type==='numbers')base[0]=reverse?'Tocca i numeri all’indietro: 20, 19, 18 e così via fino a 1.':'Tocca i numeri in ordine crescente: 1, 2, 3 e così via fino a 20.';
    if(type!=='letters'&&type!=='numbers'){const example=window.CogniLabAssist?.sample?.().labels?.slice(0,3);if(example?.length)base[0]='Comincia così: '+example.join(' → ')+'. Continua con lo stesso ordine di alternanza.';}
-   if(type==='letters'||type==='numbers')base[2]='Dopo ogni risposta cerca il prossimo elemento della sequenza. Se sbagli, riprova senza saltarlo.';
+   base[1]=document.getElementById('trail-dynamic')?.checked?'Gli elementi si muovono. Tocca un elemento alla volta seguendo la sequenza.':'Gli elementi restano fermi. Tocca un elemento alla volta seguendo la sequenza.';if(type==='letters'||type==='numbers')base[2]='Dopo ogni risposta cerca il prossimo elemento della sequenza. Se sbagli, riprova senza saltarlo.';
   }
   if(id==='n-back'||id==='n-back-semantico'){
    const active=document.querySelector(id==='n-back'?'[id^="lvl-"].active':'[id^="btn-"][id$="back"].btn-active');
@@ -78,11 +78,16 @@
    }
   }
   if(id==='memoria-giardino'){base[1]=document.getElementById('music-order')?.value==='inverse'?'Ripeti le caselle in ordine inverso: comincia dall’ultima vista.':'Ripeti le caselle nello stesso ordine in cui si sono illuminate.';base[2]='Tocca una casella alla volta, soltanto dopo la fine della presentazione.';}
+  if(id==='cancellazione-h'){const figures=document.getElementById('stimulus-type')?.value==='shapes';base[0]=figures?'Cerca e tocca tutti i cerchi pieni.':'Cerca e tocca tutte le lettere H.';base[1]=document.getElementById('enable-row-constraint')?.checked?'Procedi una riga alla volta e tocca la barra rossa quando hai finito la riga.':'Esplora tutto lo schermo e lascia stare i distrattori.';}
+  if(id==='cerchi-rossi'){base[1]=document.getElementById('select-mode')?.value==='sequential'?'Gli stimoli compaiono uno alla volta: tieni a mente quanti cerchi rossi hai visto.':'Conta i cerchi rossi mostrati insieme, senza contare le altre figure.';base[2]=document.getElementById('select-gameplay')?.value==='continuous'?'Aggiungi i nuovi cerchi al totale precedente e inserisci il nuovo totale.':'Inserisci il numero di cerchi rossi di questa prova e premi Conferma.';}
+  if(id==='orientamento')base[1]=document.getElementById('orientation-level')?.value==='advanced'?'Poi riordina mesi, stagioni e festività seguendo ogni richiesta.':'Poi riordina mesi e stagioni seguendo ogni richiesta.';
+  if(id==='dialoghi-quotidiani'&&document.getElementById('oral-practice-mode')?.value!=='guided')base[2]='Dopo i tentativi previsti comparirà la situazione successiva.';
   return base;
  }
+ function configuration(){const values=[],ids=String(window.CogniLabExercise?.setup||'').split(',');for(const id of ids){const root=document.getElementById(id.trim());if(!root)continue;for(const c of root.querySelectorAll('select,input[type=number],input[type=range],input[type=checkbox],input[type=radio]')){if(c.dataset.uiProxy==='true'||c.disabled||/date|patient|name|seed/i.test(c.id+' '+c.name)||c.type==='radio'&&!c.checked)continue;const group=c.closest('fieldset'),label=c.closest('label'),external=c.id?document.querySelector('label[for="'+c.id+'"]'):null;let title=group?.querySelector('legend')?.textContent||external?.textContent||label?.firstChild?.textContent||c.previousElementSibling?.textContent||'';title=title.trim().replace(/[:.]+$/,'');const text=c.tagName==='SELECT'?c.selectedOptions[0]?.textContent:c.type==='checkbox'?(c.checked?'attivo':'disattivo'):c.value;if(text&&title&&title.length<80)values.push(title+': '+text);}for(const c of root.querySelectorAll('button.selected,button.active,button.selected-mode,button[aria-pressed="true"]')){const text=c.textContent.trim();if(text&&text.length<90)values.push(text);}}return [...new Set(values)];}
  function render(host){
   const title=document.createElement('h2');title.textContent='Come si gioca';const list=document.createElement('ol');
-  for(const text of steps()){const li=document.createElement('li');li.textContent=text;list.append(li);}host.append(title,list);
+  for(const text of steps()){const li=document.createElement('li');li.textContent=text;list.append(li);}host.append(title,list);const config=configuration();if(config.length){const summary=document.createElement('p');summary.className='cl-guidance-config';summary.textContent=config.join(' · ');host.append(summary);}
  }
  function show(){const rules=window.CogniLabPrepareGuidance?.()||[];return new Promise(resolve=>{
   const dialog=document.createElement('dialog');dialog.className='cl-explicit-instructions';dialog.dataset.assignedVisible='true';dialog.setAttribute('aria-label','Istruzioni: '+(window.CogniLabExercise?.title||'esercizio'));
@@ -91,7 +96,7 @@
   const go=document.createElement('button');go.type='button';go.textContent='Ho capito, inizia';go.onclick=()=>{dialog.close();dialog.remove();resolve(true);};
   const cancel=document.createElement('button');cancel.type='button';cancel.className='cl-guidance-back';cancel.textContent='Non ancora, torna indietro';cancel.onclick=()=>{dialog.close();dialog.remove();resolve(false);};dialog.addEventListener('cancel',e=>e.preventDefault());dialog.append(go,cancel);document.body.append(dialog);dialog.showModal();title.focus({preventScroll:true});dialog.scrollTop=0;
  });}
- window.CogniLabGuidance={steps,render,show,ids:Object.keys(guides)};
+ window.CogniLabGuidance={steps,render,show,configuration,ids:Object.keys(guides)};
  let replay=false,opening=false;
  document.addEventListener('click',async event=>{
   if(replay||opening||new URLSearchParams(location.search).has('configure')||window.CogniLabPresetPending||window.CogniLabExercise?.assignedPreparation==='inhibition-rules')return;

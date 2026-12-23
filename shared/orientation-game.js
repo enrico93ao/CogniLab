@@ -1,8 +1,8 @@
-import {MONTHS,SEASONS,season,temporalTasks,shuffle} from './training-model.mjs?v=history12';
+import {MONTHS,SEASONS,season,temporalTasks,shuffle} from './training-model.mjs?v=ux20';
 const el=id=>document.getElementById(id);const taskClock=new window.CogniLabTaskClock();
 const labels={weekday:'Giorno della settimana',day:'Giorno',month:'Mese',year:'Anno',season:'Stagione'};
 const weekdays=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
-let running=false,level,date,step=0,questions=[],position=0,numericErrors=0,attempts=0,correct=0,errors=0,selected=[],useHint=false,advanceTimer=null;
+let running=false,level,date,step=0,questions=[],position=0,numericErrors=0,attempts=0,correct=0,errors=0,selected=[],holidayChoices=[],useHint=false,advanceTimer=null;
 const today=new Date();el('orientation-date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
 function show(id){for(const name of ['setup','orientation-game','orientation-results'])el(name).hidden=name!==id;}
 function normalize(value){return String(value).trim().toLocaleLowerCase('it-IT');}
@@ -16,14 +16,14 @@ function makeQuestions(){
 }
 el('orientation-form').onsubmit=event=>{
  event.preventDefault();if(!event.currentTarget.reportValidity())return;
- const [y,m,d]=el('orientation-date').value.split('-').map(Number);date=new Date(y,m-1,d,12);level=el('orientation-level').value;useHint=level!=='advanced';
+ const [y,m,d]=el('orientation-date').value.split('-').map(Number);date=new Date(y,m-1,d,12);level=el('orientation-level').value;useHint=level==='super-easy';
  step=0;attempts=correct=errors=0;questions=makeQuestions();taskClock.reset();running=true;window.CogniLabRun.begin(level);show('orientation-game');startQuestion();
 };
-function startQuestion(){if(advanceTimer!==null)taskClock.clearTimeout(advanceTimer);advanceTimer=null;window.scrollTo(0,0);numericErrors=0;position=0;selected=[];el('orientation-status').textContent='';render();}
+function startQuestion(){if(advanceTimer!==null)taskClock.clearTimeout(advanceTimer);advanceTimer=null;window.scrollTo(0,0);numericErrors=0;position=0;selected=[];holidayChoices=questions[step]?.kind==='holidays'?shuffle([...questions[step].answer]):[];el('orientation-status').textContent='';render();}
 function render(){
  if(!running)return;const q=questions[step];el('orientation-game').dataset.numeric=String(!!q.numeric);el('orientation-title').textContent=q.title;el('orientation-step').textContent='Attività '+(step+1)+' di '+questions.length;
- const help=el('orientation-hint');help.hidden=!useHint;help.textContent=useHint?'Aiuto: '+(q.labels||q.answer.length<=6?q.answer.join(' → '):q.answer.slice(0,3).join(' → ')+' … '+q.answer.at(-1)):'';
- const hintButton=el('orientation-hint-toggle');hintButton.hidden=level==='advanced';hintButton.textContent=useHint?'Nascondi aiuto':'Mostra aiuto';
+ const help=el('orientation-hint');help.hidden=!useHint||level==='base';help.textContent=useHint?'Aiuto: '+(q.labels||q.answer.length<=6?q.answer.join(' → '):q.answer.slice(0,3).join(' → ')+' … '+q.answer.at(-1)):'';
+ const hintButton=el('orientation-hint-toggle');hintButton.hidden=level!=='super-easy';hintButton.textContent=useHint?'Nascondi aiuto':'Mostra aiuto';
  el('orientation-calendar').textContent=q.note|| (q.numeric?'Convenzione dell’esercizio: stagioni dal 21 del mese. Prossimo inizio: '+String(q.next.day)+'/'+String(q.next.month+1)+'/'+q.next.year+'.':'Convenzione dell’esercizio: primavera dal 21 marzo, estate dal 21 giugno, autunno dal 21 settembre, inverno dal 21 dicembre.');
  const slots=el('orientation-slots');slots.hidden=!!q.numeric;slots.dataset.kind=q.kind||(q.labels?'date':'sequence');slots.replaceChildren();q.answer.forEach((answer,index)=>{const slot=document.createElement('div');slot.className='suite-slot'+(index<position?' filled':index===position?' active':'');const caption=document.createElement('span');caption.textContent=q.labels?.[index]||'Passaggio '+(index+1);const value=document.createElement('strong');value.textContent=selected[index]||(q.labels?'Scegli':index===position?'?':'·');slot.append(caption,value);slots.append(slot);});
  const choices=el('orientation-choices');choices.hidden=!!q.numeric;choices.replaceChildren();el('orientation-next').hidden=true;
@@ -31,7 +31,7 @@ function render(){
  if(position===q.answer.length){if(advanceTimer!==null)taskClock.clearTimeout(advanceTimer);advanceTimer=taskClock.setTimeout(advance,900);return;}
  if(q.numeric){el('orientation-number').value='';return;}
  let values;
- values=q.pools?options(q.answer[position],q.pools[position]):level==='advanced'?options(q.answer[position],q.answer):shuffle([...q.answer].filter(v=>!selected.includes(v)));
+ values=q.pools?options(q.answer[position],q.pools[position]):q.kind==='holidays'?holidayChoices.filter(v=>!selected.includes(v)):level==='advanced'?options(q.answer[position],q.answer):shuffle([...q.answer].filter(v=>!selected.includes(v)));
  choices.dataset.count=String(values.length);choices.style.setProperty('--orientation-columns',String(Math.min(4,values.length)));slots.style.setProperty('--orientation-slots',String(q.answer.length));
  for(const value of values)choices.append(button(value,b=>choose(value,b)));
 }

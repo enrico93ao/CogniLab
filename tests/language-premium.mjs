@@ -1,4 +1,4 @@
-import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';const require=createRequire(import.meta.url),{JSDOM}=require('/tmp/cognilab-qa/node_modules/jsdom');
+import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';const require=createRequire(import.meta.url),{JSDOM}=require(process.env.COGNILAB_QA_JSDOM||'jsdom');
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const files=['Ascolta e indica.html','Ascolta e ripeti.html','Ricomponi la parola.html','Rimetti in ordine la storia.html','Quali immagini stanno insieme.html','A cosa serve.html'];
 for(const file of files){

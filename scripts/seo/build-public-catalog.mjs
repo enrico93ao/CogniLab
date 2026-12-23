@@ -13,7 +13,7 @@ import {areas,descriptions,areaFor,publicUpdated} from '../../shared/public-cata
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const base='https://enrico93ao.github.io/CogniLab/';
 const catalogFile='catalogo-esercizi.html',authorFile='progetto-enrico-dalessandro.html';
-const context={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'shared/exercise-artwork.js'),'utf8'),context);
+const context={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'shared/exercise-artwork.js?v=ux20'),'utf8'),context);
 const artwork=context.window.CogniLabExerciseArtwork;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json=s=>JSON.stringify(s).replace(/</g,'\\u003c');

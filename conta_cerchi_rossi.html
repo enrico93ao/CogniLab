@@ -70,8 +70,8 @@
     </style>
 <link rel="stylesheet" href="shared/cognilab.css">
 <script src="shared/interface.js" defer></script>
-<script>window.CogniLabExercise={"id":"cerchi-rossi","title":"Conta i cerchi rossi","category":"Attenzione","setup":"screen-menu","version":"3.1.0"};</script>
-<script src="shared/exercise-runtime.js?v=copy44"></script>
+<script>window.CogniLabExercise={"id":"cerchi-rossi","title":"Conta i cerchi rossi","category":"Attenzione","setup":"screen-menu","version":"3.1.0","stimulusVersion":"ux20-banks-and-rules"};</script>
+<script src="shared/exercise-runtime.js?v=ux20"></script>
 </head>
 <body data-cognilab="exercise" class="h-screen w-screen flex items-center justify-center p-3 sm:p-6">
 
@@ -108,7 +108,7 @@
                         <select id="select-level" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                             <option value="base">Livello Base (Max 5 cerchi rossi)</option>
                             <option value="intermediate">Livello Intermedio (+ Distrattori blu)</option>
-                            <option value="advanced">Livello Avanzato (+ Distrattori misti)</option>
+                            <option value="advanced">Livello Avanzato (+ Distrattori misti)</option><option value="expert">Esperto · da 6 a 9 cerchi</option><option value="challenge">Sfida · da 10 a 14 cerchi</option>
                         </select>
                     </div>
 
@@ -137,7 +137,7 @@
                         </label>
                         <select id="select-gameplay" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                             <option value="reset">Round Singoli (Quanti visti)</option>
-                            <option value="continuous">Conto Continuo (5 prove, massimo 2 minuti)</option>
+                            <option value="continuous">Conto continuo · prove e durata impostabili</option>
                         </select>
                     </div>
 
@@ -167,7 +167,7 @@
 
             </div>
 
-            <button onclick="startGame()" class="w-full mt-4 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-lg rounded-2xl shadow-lg shadow-indigo-500/30 hover:opacity-95 transform hover:-translate-y-0.5 transition active:scale-[0.98]">
+            <div class="circle-session-settings"><label>Numero di prove<select id="circle-rounds"><option value="5">5 prove</option><option value="10">10 prove</option><option value="15">15 prove</option><option value="20">20 prove</option><option value="30">30 prove</option></select></label><label>Durata massima nel conto continuo<select id="circle-duration"><option value="120">2 minuti</option><option value="180">3 minuti</option><option value="240">4 minuti</option><option value="360">6 minuti</option></select></label></div><button onclick="startGame()" class="w-full mt-4 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-lg rounded-2xl shadow-lg shadow-indigo-500/30 hover:opacity-95 transform hover:-translate-y-0.5 transition active:scale-[0.98]">
                 Avvia Esercizio
             </button>
         </div>
@@ -313,7 +313,7 @@
  window.CogniLabRun?.begin(typeof arguments === "undefined" ? null : arguments[0]);
 
             initAudio();
-            config.level = document.getElementById('select-level').value;
+            config.level = document.getElementById('select-level').value;gameState.maxRounds=Number(document.getElementById('circle-rounds').value)||5;
             config.presentation = document.getElementById('select-mode').value;
             config.gameplay = document.getElementById('select-gameplay').value;
             config.helper = document.getElementById('select-helper').value;
@@ -330,7 +330,7 @@
 
             if (config.gameplay === 'continuous') {
                 document.getElementById('round-badge').style.display = 'none';
-                gameState.sessionTimer = setTimeout(() => { endContinuousSession(); }, 120000);
+                gameState.sessionTimer = setTimeout(() => { endContinuousSession(); }, (Number(document.getElementById('circle-duration').value)||120)*1000);
             } else {
                 document.getElementById('round-badge').style.display = 'block';
             }
@@ -430,6 +430,11 @@
                 for (let i = 0; i < d2; i++) shapesConfig.push({ type: 'square', color: '#10b981', isTarget: false });
             }
 
+            if (['expert','challenge'].includes(config.level)) {
+                targetCount=(config.level==='expert'?6:10)+Math.floor(Math.random()*(config.level==='expert'?4:5));gameState.targetCount=targetCount;
+                for(let i=0;i<targetCount;i++) shapesConfig.push({type:'circle',color:'#ef4444',isTarget:true});
+                for(let i=0;i<(config.level==='expert'?4:7);i++) shapesConfig.push({type:i%2?'square':'circle',color:i%2?'#10b981':'#3b82f6',isTarget:false});
+            }
             if (config.gameplay === 'continuous') {
                 gameState.continuousTargetSum += targetCount;
             }
@@ -490,6 +495,11 @@
                 for (let i = 0; i < d2; i++) sequence.push({ type: 'square', color: '#10b981', isTarget: false });
             }
 
+            if (['expert','challenge'].includes(config.level)) {
+                targetCount=(config.level==='expert'?6:10)+Math.floor(Math.random()*(config.level==='expert'?4:5));gameState.targetCount=targetCount;
+                for(let i=0;i<targetCount;i++) sequence.push({type:'circle',color:'#ef4444',isTarget:true});
+                for(let i=0;i<(config.level==='expert'?4:7);i++) sequence.push({type:i%2?'square':'circle',color:i%2?'#10b981':'#3b82f6',isTarget:false});
+            }
             if (config.gameplay === 'continuous') {
                 gameState.continuousTargetSum += targetCount;
             }

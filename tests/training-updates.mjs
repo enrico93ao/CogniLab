@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const {JSDOM}=require(process.env.COGNILAB_QA_JSDOM||'jsdom');
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 assert.deepEqual(model.trailSequence('letters'),model.LETTERS);
-assert.equal(model.trailSequence('letters',true).join(''),'PONMLKJIHGFEDCBA');
+assert.equal(model.trailSequence('letters',true).join(''),'PONMLIHGFEDCBA');
 assert.deepEqual(model.trailSequence('numbers',true),Array.from({length:20},(_,i)=>String(20-i)));
 assert.deepEqual(model.trailSequence('alpha',false,['A','B']),['1','A','2','B']);
 assert.equal(model.nextTarget('circle',()=>.9),'circle');
@@ -58,6 +58,10 @@ function clock(w){let now=0,id=0;const jobs=new Map();w.Date.now=()=>now;w.setTi
  const stimulus=w.document.getElementById('stimulus');stimulus.dispatchEvent(new w.Event('pointerdown',{cancelable:true}));assert.equal(stimulus.style.visibility,'hidden');await advance(350);assert.equal(stimulus.className,'target-circle');
  w.resetToMenu();w.startGame('shifting');w.moveStimulus();assert.match(w.document.getElementById('instruction-banner').textContent,/TRIANGOLO GIALLO/);assert.equal(stimulus.querySelectorAll('.distractor-triangle').length,1);w.endGame();assert.equal(p.saved.length,1);w.close();
 }
+// Intermediate has no date hint; all required holiday options remain stable and selected items disappear.
+{
+ const p=page('Orientamento temporale-spaziale.html'),w=p.w,advance=clock(w);const holidays=model.temporalTasks('advanced',new Date(2026,9,15)).find(q=>q.kind==='holidays');Object.assign(w,model,{temporalTasks:()=>[holidays]});evaluate(p,'shared/orientation-game.js');const form=w.document.getElementById('orientation-form');w.document.getElementById('orientation-date').value='2026-10-15';w.document.getElementById('orientation-level').value='base';form.dispatchEvent(new w.Event('submit',{cancelable:true}));assert.equal(w.document.getElementById('orientation-hint').hidden,true);assert.equal(w.document.getElementById('orientation-hint-toggle').hidden,true);const choose=v=>[...w.document.querySelectorAll('#orientation-choices button')].find(b=>b.textContent===v).click();for(const answer of ['giovedì','15','ottobre','2026','autunno'])choose(answer);await advance(900);const initial=[...w.document.querySelectorAll('#orientation-choices button')].map(b=>b.textContent);assert.deepEqual([...initial].sort(),[...holidays.answer].sort());for(const value of holidays.answer){choose(value);const remaining=[...w.document.querySelectorAll('#orientation-choices button')].map(b=>b.textContent);assert.deepEqual(remaining,initial.filter(v=>!holidays.answer.slice(0,holidays.answer.indexOf(value)+1).includes(v)));}w.close();
+}
 // Actual temporal orientation: complete all
 // advanced tasks through rendered boxes and retain correct/error totals.
 {
@@ -75,7 +79,7 @@ function clock(w){let now=0,id=0;const jobs=new Map();w.Date.now=()=>now;w.setTi
  assert.equal(p.saved.length,1);assert.equal(p.saved[0].errors,5);assert.equal(p.saved[0].activitiesCompleted,6);assert.equal(p.saved[0].total,p.saved[0].correct+5);w.close();
 }
 // Legacy controller execution: all combinations of base trail and direction.
-const secondary={alpha:'ABCDEFGHIJKLM'.split(''),reverse:'ZYXWVUTSRQPON'.split(''),months:['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set'],days:['Lun','Mar','Mer','Gio','Ven','Sab','Dom','Lun','Mar'],romans:['I','II','III','IV','V','VI','VII','VIII','IX'],compass:['N','E','S','O','NE','SE','SO','NO','N']};
+const secondary={alpha:'ABCDEFGHILM'.split(''),reverse:'ZYXWVUTSRQPON'.split(''),months:['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set'],days:['Lun','Mar','Mer','Gio','Ven','Sab','Dom','Lun','Mar'],romans:['I','II','III','IV','V','VI','VII','VIII','IX'],compass:['N','E','S','O','NE','SE','SO','NO','N']};
 for(const type of ['letters','numbers',...Object.keys(secondary)])for(const inverse of [false,true])for(const moving of [false,true]){
  const p=page('Attenzione alternata.html'),w=p.w;clock(w);w.requestAnimationFrame=()=>1;w.cancelAnimationFrame=()=>{};
  for(const script of w.document.querySelectorAll('script:not([src]):not([type="module"])'))w.eval(script.textContent);

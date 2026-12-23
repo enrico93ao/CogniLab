@@ -1,9 +1,10 @@
 (() => {
  'use strict';
- const roots=[...document.querySelectorAll('#setup,#main-menu,#start-screen,#welcome-screen,#menu-screen,#setup-screen,#menu')];
+ if(window.CogniLabMenus){window.CogniLabMenus.refresh();return;}
+ function refresh(){const ids=String(window.CogniLabExercise?.setup||'').split(',').map(s=>s.trim()).filter(Boolean);const roots=[...new Set([...ids.map(id=>document.getElementById(id)),...document.querySelectorAll('#setup,#main-menu,#start-screen,#welcome-screen,#menu-screen,#setup-screen,#menu,#screen-menu')].filter(Boolean))];
  const captions={'difficulty-level':{easy:'Facile · 30 stimoli',medium:'Medio · 70 stimoli',hard:'Difficile · 130 stimoli'},'stimulus-type':{letters:'Lettere · H',shapes:'Figure · Cerchio'},'disposition-mode':{grid:'Griglia ordinata',random:'Posizioni casuali'},'music-level':{'3':'Base · 3 caselle','5':'Avanzato · 5 caselle'},'music-order':{direct:'Diretto →',inverse:'Inverso ←'},'orientation-level':{'super-easy':'Super facile',base:'Base',advanced:'Avanzato'}};
  const icon=(value,index)=>{if(/inverse|reverse/.test(value))return '←';if(/direct/.test(value))return '→';if(value==='left')return '◀';if(value==='right')return '▶';if(/^[0-9]+$/.test(value))return '◷';return ['▰','▰▰','▰▰▰'][Math.min(index,2)];};
- for(const root of roots){
+ for(const root of roots){root.classList.add('cl-unified-menu');
   for(const select of root.querySelectorAll('select:not([data-menu-enhanced])')){
    if(!select.id||select.options.length>8)continue;select.dataset.menuEnhanced='true';
    const enclosing=select.closest('label'),external=document.querySelector('label[for="'+select.id+'"]');
@@ -22,10 +23,12 @@
    input.classList.add('cl-menu-check');const label=input.closest('label');label?.classList.add('cl-menu-switch');
    if(!input.getAttribute('aria-label')&&!(label?.textContent.trim()))input.setAttribute('aria-label',label?.previousElementSibling?.textContent.trim()||'Attiva opzione');
   }
-  for(const button of root.querySelectorAll('.option-btn,.option-card,.difficulty-btn')){
-   button.classList.add('cl-menu-choice');const usesAria=button.hasAttribute('aria-pressed');
+  for(const button of root.querySelectorAll('.option-btn,.option-card,.difficulty-btn,[onclick^="selectMode("],[onclick^="setMode("],[onclick^="setDifficulty("],[onclick^="setLevel("]')){
+   if(button.dataset.menuButtonEnhanced)continue;button.dataset.menuButtonEnhanced='true';button.classList.add('cl-menu-choice');const usesAria=button.hasAttribute('aria-pressed');
    const sync=()=>{if(!button.classList.contains('cl-menu-choice'))button.classList.add('cl-menu-choice');const value=usesAria?button.getAttribute('aria-pressed')==='true':['selected','selected-mode','active'].some(c=>button.classList.contains(c));if(button.getAttribute('aria-pressed')!==String(value))button.setAttribute('aria-pressed',String(value));};
    sync();new MutationObserver(sync).observe(button,{attributes:true,attributeFilter:['class','aria-pressed']});
   }
  }
+ }
+ window.CogniLabMenus={refresh};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
 })();
