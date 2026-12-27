@@ -15,3 +15,37 @@ body.cognilab-vivid.dashboard-vivid{--bg-canvas:#f6f9ff;--surface:#fff;--surface
 .cognilab-vivid .pub-art,.cognilab-vivid .pub-language-art,.dashboard-vivid .card-image-container.cl-illustrated-icon{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cognilab-vivid .pub-art>.cl-exercise-illustration,.cognilab-vivid .pub-language-art>.cl-exercise-illustration{max-width:100%;max-height:100%;margin:auto}
 @media(max-width:680px){.cognilab-vivid .pub-exercise-grid{grid-template-columns:minmax(0,1fr)}.cognilab-vivid .pub-exercise-grid>.pub-exercise>.pub-art{height:160px;min-height:160px}.dashboard-vivid .card-image-container.cl-illustrated-icon{height:144px}.dashboard-vivid .card-image-container .cl-exercise-illustration[data-style=vivid19]{width:100%;height:130px;max-width:200px}.cognilab-vivid .pub-hero{padding-inline:18px}.cognilab-vivid .pub-hero h1{overflow-wrap:normal;word-break:normal;font-size:clamp(2rem,8vw,3rem)}.cognilab-vivid .pub-hero-actions{display:grid;grid-template-columns:1fr;gap:12px}.cognilab-vivid .pub-hero-actions a{text-align:center;justify-content:center;min-height:48px}}
+
+/* brand22: a calm blue canvas, with distinct full-width brand bands. */
+body.cognilab-vivid{background:radial-gradient(ellipse at 4% 8%,#dceaff 0,transparent 42%),radial-gradient(ellipse at 98% 54%,#e0f0ec 0,transparent 38%),#edf2fa;background-attachment:scroll;color:#122b50}
+.cognilab-vivid .pub-product-hero{background:transparent}
+.cognilab-vivid .pub-hero:not(.pub-product-hero){background:linear-gradient(125deg,#e4edff,#f3f7ff 62%,#e6f4ef);border-color:#c3d6ef}
+.cognilab-vivid .pub-creator{background:#0b2854;border:0;color:#e3efff;font-size:.82rem;padding:9px 18px;line-height:1.5;text-align:center}
+.cognilab-vivid .pub-creator a{color:#e3efff;text-decoration:none}.cognilab-vivid .pub-creator strong{color:white}
+.cognilab-vivid .pub-nav{max-width:none;max-inline-size:none;width:100%;margin:0;padding:18px max(24px,calc((100vw - 1144px)/2));background:linear-gradient(110deg,#123568,#174b8d);border-bottom:3px solid #78b6f0;box-shadow:0 10px 24px #12356620;position:relative;z-index:30}
+.cognilab-vivid .pub-nav .pub-brand{gap:12px;flex-shrink:0}.cognilab-vivid .pub-nav .pub-brand img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 1px 5px #fff3)}
+.cognilab-vivid .pub-nav .pub-brand-label strong{color:white;font-size:1.95rem;letter-spacing:-.04em}.cognilab-vivid .pub-nav .pub-brand-label>span{color:#dcecff;font-size:.74rem;line-height:1.4}
+.cognilab-vivid .pub-nav nav>a,.cognilab-vivid .pub-nav-more>summary{color:#eaf3ff}.cognilab-vivid .pub-nav nav>a:not(.pub-button):hover,.cognilab-vivid .pub-nav-more>summary:hover{color:#ffdc79}
+.cognilab-vivid .pub-nav a[aria-current=page]{color:#ffe49d;box-shadow:0 2px 0 #ffe49d}
+.cognilab-vivid .pub-nav nav>.pub-button{background:#ffdb78;color:#17345e;border-color:#ffdb78;box-shadow:0 5px 16px #071a3b33;font-weight:750}
+.cognilab-vivid .pub-nav nav>.pub-button:hover{background:#ffe5a0;color:#17345e}
+.cognilab-vivid .pub-nav-more>div{background:white;border-color:#c5d5eb;box-shadow:0 14px 32px #0b28542b}.cognilab-vivid .pub-nav-more>div>a{color:#173b69}
+.cognilab-vivid .pub-menu-toggle{background:#ffffff16;border:1px solid #aecbf480;color:white;min-height:44px}
+.cognilab-vivid .pub-footer{max-width:none;max-inline-size:none;width:100%;margin:36px 0 0;padding:48px max(24px,calc((100vw - 1144px)/2)) 30px;background:linear-gradient(120deg,#0b2854,#163f76);border-top:5px solid #78b6f0;box-shadow:0 -10px 28px #173a7012;grid-template-columns:minmax(230px,.8fr) minmax(0,1.3fr);gap:30px 48px}
+.cognilab-vivid .pub-footer-logo{display:flex;gap:14px;align-items:center;text-decoration:none;color:white}.cognilab-vivid .pub-footer-logo img{width:56px;height:56px;object-fit:contain}.cognilab-vivid .pub-footer strong{color:#fff;font-size:2rem;letter-spacing:-.035em}
+.cognilab-vivid .pub-footer-tagline{display:block;color:#ffdf89;font-weight:650;font-size:1.05rem;margin:10px 0 16px}
+.cognilab-vivid .pub-footer p{font-size:.98rem;line-height:1.65;color:#e0ecff}
+.cognilab-vivid .pub-footer nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 18px;align-items:start;justify-content:start}
+.cognilab-vivid .pub-footer nav a{min-height:44px;display:flex;align-items:center;font-size:.92rem;line-height:1.4;color:#edf4ff;text-decoration:none;padding:6px 0}
+.cognilab-vivid .pub-footer nav a:hover{color:#ffdf89;text-decoration:underline}
+.cognilab-vivid .pub-footer .pub-small{font-size:.87rem;line-height:1.6;border-top:1px solid #adc7ed40;padding-top:20px;margin-top:8px;color:#d4e4fb}
+.cognilab-vivid .pub-art,.cognilab-vivid .pub-exercise-grid>.pub-exercise>.pub-art,.cognilab-vivid .pub-language-art,.cognilab-vivid .pub-recent-card .pub-art{background:linear-gradient(135deg,#eaf1fc,#f5f8fe)!important}
+.cognilab-vivid .pub-exercise-grid>.pub-exercise:nth-child(3n+2)>.pub-art,.cognilab-vivid .pub-language-card:nth-child(3n+2) .pub-language-art{background:linear-gradient(135deg,#e6f3ee,#f5faf7)!important}
+.cognilab-vivid .pub-exercise-grid>.pub-exercise:nth-child(3n)>.pub-art{background:linear-gradient(135deg,#f9f0da,#fffaf0)!important}
+.cognilab-vivid .pub-art .cl-exercise-illustration,.cognilab-vivid .pub-language-art .cl-exercise-illustration{mix-blend-mode:multiply}
+.cognilab-vivid .pub-preview-art{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cognilab-vivid .pub-preview-art>.cl-exercise-illustration{width:100%;height:100%;margin:auto;flex:none}
+.cognilab-vivid .pub-exercise-grid>.pub-exercise,.cognilab-vivid .pub-language-card{box-shadow:0 9px 26px #173a700b;border-color:#cfdcf0}
+.dashboard-vivid{background:linear-gradient(135deg,#e6effc,#eef5f1)!important}
+@media(max-width:1050px){.cognilab-vivid .pub-nav{padding:16px 22px}.cognilab-vivid .pub-nav nav{background:#143c72;border-color:#547aa9}.cognilab-vivid .pub-nav nav>a{color:#eaf3ff}.cognilab-vivid .pub-nav-more>summary{color:#eaf3ff}.cognilab-vivid .pub-nav-more>div{background:#fff}.cognilab-vivid .pub-nav-more>div>a{color:#173b69}}
+@media(max-width:680px){.cognilab-vivid .pub-creator{font-size:.74rem;padding:8px 14px}.cognilab-vivid .pub-nav{padding:14px 16px}.cognilab-vivid .pub-nav .pub-brand img{width:48px;height:48px}.cognilab-vivid .pub-nav .pub-brand-label strong{font-size:1.65rem}.cognilab-vivid .pub-nav .pub-brand-label>span{font-size:.67rem}.cognilab-vivid .pub-footer{padding:32px 22px 24px;grid-template-columns:minmax(0,1fr);gap:24px}.cognilab-vivid .pub-footer nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}.cognilab-vivid .pub-footer strong{font-size:1.85rem}.cognilab-vivid .pub-footer .pub-small{grid-column:1}}
