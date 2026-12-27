@@ -1,8 +1,8 @@
 (() => {
  'use strict';
- for(const [tag,url] of [['link','shared/menu-controls.css?v=ux20'],['link','shared/exercise-usability.css?v=ux20'],['script','shared/menu-controls.js?v=ux20'],['script','shared/photo-frames.js?v=ux20']]){if(document.querySelector(tag+(tag==='link'?'[href="'+url+'"]':'[src="'+url+'"]')))continue;const n=document.createElement(tag);if(tag==='link'){n.rel='stylesheet';n.href=url;}else{n.src=url;n.async=false;}document.head.append(n);}
+ for(const [tag,url] of [['link','shared/menu-controls.css?v=ux20'],['link','shared/exercise-usability.css?v=ux21'],['script','shared/menu-controls.js?v=ux21'],['script','shared/photo-frames.js?v=ux20']]){if(document.querySelector(tag+(tag==='link'?'[href="'+url+'"]':'[src="'+url+'"]')))continue;const n=document.createElement(tag);if(tag==='link'){n.rel='stylesheet';n.href=url;}else{n.src=url;n.async=false;}document.head.append(n);}
 
- const moveUsabilityLast=()=>{const css=document.querySelector('link[href="shared/exercise-usability.css?v=ux20"]');if(css)document.head.append(css);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveUsabilityLast,{once:true});else moveUsabilityLast();
+ const moveUsabilityLast=()=>{const css=document.querySelector('link[href="shared/exercise-usability.css?v=ux21"]');if(css)document.head.append(css);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveUsabilityLast,{once:true});else moveUsabilityLast();
 
  const guidanceScript=document.createElement('script');guidanceScript.src='shared/exercise-guidance.js?v=ux20';guidanceScript.async=false;document.head.append(guidanceScript);
  const clarityStyle=document.createElement('link');clarityStyle.rel='stylesheet';clarityStyle.href='shared/exercise-clarity.css?v=clarity37';document.head.append(clarityStyle);

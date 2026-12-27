@@ -71,9 +71,9 @@
 <link rel="stylesheet" href="shared/cognilab.css">
 <script src="shared/interface.js" defer></script>
 <script>window.CogniLabExercise={"id":"cerchi-rossi","title":"Conta i cerchi rossi","category":"Attenzione","setup":"screen-menu","version":"3.1.0","stimulusVersion":"ux20-banks-and-rules"};</script>
-<script src="shared/exercise-runtime.js?v=ux20"></script>
+<script src="shared/exercise-runtime.js?v=ux21"></script>
 </head>
-<body data-cognilab="exercise" class="h-screen w-screen flex items-center justify-center p-3 sm:p-6">
+<body data-circle-layout="true" data-cognilab="exercise" class="h-screen w-screen flex items-center justify-center p-3 sm:p-6">
 
     <div id="feedback-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center z-50">
         <div id="feedback-card" class="bg-white px-8 py-6 rounded-3xl text-3xl font-extrabold shadow-2xl animate-pop text-center"></div>
@@ -94,7 +94,7 @@
             </div>
 
             <!-- Organized Menu Container with Grid/Sections -->
-            <div class="overflow-y-auto max-h-[calc(85vh-200px)] space-y-4 pr-1 custom-scroll">
+            <div class="circle-menu-fields overflow-y-auto max-h-[calc(85vh-200px)] space-y-4 pr-1 custom-scroll">
                 
                 <!-- SEZIONE 1: DIFFICOLTÀ & MODALITÀ DI GIOCO -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -338,7 +338,7 @@
         }
 
         function startRound() {
-            gameState.phase = 'observe';
+            gameState.phase = 'observe';document.getElementById('screen-game').dataset.phase='observe';
             clearAllTimers();
             clearAnswer();
             gameState.currentRound++;
@@ -540,7 +540,7 @@
         function showQuestionPrompt() {
             if (gameState.phase !== 'observe') return;
             clearAllTimers();
-            gameState.phase = 'answer';
+            gameState.phase = 'answer';document.getElementById('screen-game').dataset.phase='answer';
             clearAnswer();
             document.getElementById('stimulus-area').innerHTML = '';
             const instructionBox = document.getElementById('instruction-box');

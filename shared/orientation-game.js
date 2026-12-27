@@ -21,7 +21,7 @@ el('orientation-form').onsubmit=event=>{
 };
 function startQuestion(){if(advanceTimer!==null)taskClock.clearTimeout(advanceTimer);advanceTimer=null;window.scrollTo(0,0);numericErrors=0;position=0;selected=[];holidayChoices=questions[step]?.kind==='holidays'?shuffle([...questions[step].answer]):[];el('orientation-status').textContent='';render();}
 function render(){
- if(!running)return;const q=questions[step];el('orientation-game').dataset.numeric=String(!!q.numeric);el('orientation-title').textContent=q.title;el('orientation-step').textContent='Attività '+(step+1)+' di '+questions.length;
+ if(!running)return;const q=questions[step];el('orientation-game').dataset.taskKind=q.kind||(q.labels?'date':'sequence');el('orientation-game').dataset.numeric=String(!!q.numeric);el('orientation-title').textContent=q.title;el('orientation-step').textContent='Attività '+(step+1)+' di '+questions.length;
  const help=el('orientation-hint');help.hidden=!useHint||level==='base';help.textContent=useHint?'Aiuto: '+(q.labels||q.answer.length<=6?q.answer.join(' → '):q.answer.slice(0,3).join(' → ')+' … '+q.answer.at(-1)):'';
  const hintButton=el('orientation-hint-toggle');hintButton.hidden=level!=='super-easy';hintButton.textContent=useHint?'Nascondi aiuto':'Mostra aiuto';
  el('orientation-calendar').textContent=q.note|| (q.numeric?'Convenzione dell’esercizio: stagioni dal 21 del mese. Prossimo inizio: '+String(q.next.day)+'/'+String(q.next.month+1)+'/'+q.next.year+'.':'Convenzione dell’esercizio: primavera dal 21 marzo, estate dal 21 giugno, autunno dal 21 settembre, inverno dal 21 dicembre.');

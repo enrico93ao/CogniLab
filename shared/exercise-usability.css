@@ -55,3 +55,76 @@ body[data-cancellation-premium] #canvas-scroll{border:2px solid #cbd9ed;border-r
 
 .orientation-wide #orientation-slots[data-kind=date]{grid-template-columns:repeat(var(--orientation-slots,5),minmax(0,1fr))}.orientation-wide #orientation-slots[data-kind=holidays] strong{font-size:clamp(1.15rem,2vw,1.55rem)}
 @media(max-width:680px){.orientation-wide #orientation-slots[data-kind=date]{grid-template-columns:repeat(3,minmax(0,1fr))}.orientation-wide #orientation-slots[data-kind=holidays]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ux21: setup is a document, not a cropped game viewport. */
+body:has(.cl-unified-menu):not(.cl-task-running){height:auto!important;min-height:100dvh;overflow-y:auto!important;align-items:flex-start!important}
+body:not(.cl-task-running) .cl-menu-host{height:auto!important;max-height:none!important;overflow:visible!important}
+body:not(.cl-task-running) .cl-unified-menu{height:auto!important;max-height:none!important;min-height:0;overflow:visible!important}
+.cl-menu-disclosure{min-width:0;border:0;margin:0;padding:0;max-width:100%}
+.cl-menu-disclosure>summary{display:none}
+body[data-circle-layout]:not(.cl-task-running){display:block!important;padding:clamp(12px,3vw,26px)!important}
+body[data-circle-layout]>.container{margin:0 auto;width:min(100%,1000px)}
+body[data-circle-layout]:not(.cl-task-running) #screen-menu{gap:20px;justify-content:flex-start}
+body[data-circle-layout] .circle-menu-fields{max-height:none!important;overflow:visible!important;padding-right:0}
+body[data-circle-layout] #screen-menu>button{flex:none;min-height:54px;margin-top:8px;margin-bottom:max(8px,env(safe-area-inset-bottom))}
+body[data-circle-layout].cl-task-running{height:100dvh;min-height:0;overflow:hidden!important;padding:10px!important;align-items:stretch}
+body[data-circle-layout].cl-task-running>.container{height:100%;max-height:100%;padding:16px;min-height:0}
+body[data-circle-layout].cl-task-running #screen-game{height:100%;min-height:0;gap:8px;justify-content:flex-start}
+body[data-circle-layout] #screen-game>div{flex:none;margin-bottom:0}
+body[data-circle-layout] #screen-game #stimulus-area{flex:1;min-height:0!important;margin:0}
+body[data-circle-layout] #screen-game[data-phase=answer] #stimulus-area{display:none!important}
+body[data-circle-layout] #screen-game[data-phase=answer] #numpad-section{flex:1;min-height:0;justify-content:center;gap:6px}
+body[data-circle-layout] #instruction-box{font-size:clamp(1.15rem,2.2vw,1.5rem);line-height:1.35;padding:12px;margin:0}
+body[data-circle-layout] #numpad-section .num-btn{min-height:48px;padding:8px;font-size:1.5rem}
+/* The instruction, completed boxes and options form one centered visual block. */
+.orientation-wide #orientation-game>.suite-panel{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2dvh,22px);padding:clamp(14px,3dvh,30px) clamp(12px,2vw,28px);background:#fff}
+.orientation-wide #orientation-game>.suite-panel>*{flex:none;max-width:100%}
+.orientation-wide #orientation-title{width:min(100%,950px);padding:18px 22px;border-radius:20px;background:#edf3ff;border:1px solid #d5e2fb;text-align:center;font-size:clamp(1.65rem,3vw,2.5rem);line-height:1.25;color:#14335f;margin:0 auto}
+.orientation-wide #orientation-hint{margin:0;width:100%;font-size:clamp(1.15rem,2vw,1.5rem)}
+.orientation-wide #orientation-game #orientation-slots{width:min(100%,1100px);align-content:center;margin:0 auto}
+.orientation-wide #orientation-game #orientation-slots[data-kind=sequence]{grid-template-columns:repeat(6,minmax(0,1fr))}
+.orientation-wide #orientation-game #orientation-slots .suite-slot{min-height:64px}
+.orientation-wide #orientation-game #orientation-slots .suite-slot strong{font-size:clamp(1.15rem,1.9vw,1.5rem)}
+.orientation-wide #orientation-game #orientation-choices{width:min(100%,1000px);margin:0 auto;align-content:center}
+.orientation-wide #orientation-game #orientation-choices button{min-height:60px;font-size:clamp(1.2rem,2.2vw,1.8rem)}
+.orientation-wide #orientation-status{width:100%;margin:0;min-height:1.4em;font-size:1.1rem;line-height:1.4;text-align:center;color:#20476d}
+.orientation-wide #orientation-game #orientation-calendar{font-size:.9rem;line-height:1.35;margin:0;color:#526781}
+.orientation-wide #orientation-game #orientation-number-form{grid-template-columns:minmax(90px,.7fr) minmax(0,1fr);margin:0 auto;align-self:center;gap:10px 16px}
+.orientation-wide .cl-assist-bar{top:16px;bottom:auto;height:max-content}.orientation-wide .cl-assist-commands{top:calc(100% + 6px);bottom:auto}
+@media(max-width:680px){
+ .cl-unified-menu .cl-menu-disclosure{border:1px solid #cbd9ed;border-radius:16px;background:white;margin:10px 0;overflow:hidden}
+ .cl-menu-disclosure>summary{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;position:relative;cursor:pointer;min-height:68px;padding:14px 40px 14px 14px;list-style:none;color:#173b69;text-align:left}
+ .cl-menu-disclosure>summary::-webkit-details-marker{display:none}.cl-menu-disclosure>summary::after{content:'+';position:absolute;right:16px;top:20px;font-size:1.4rem;line-height:1}
+ .cl-menu-disclosure[open]>summary::after{content:'−'}.cl-menu-disclosure-title{font-weight:750;font-size:1rem}.cl-menu-disclosure-value{font-size:.95rem;line-height:1.35;color:#4e6580;overflow-wrap:anywhere}
+ .cl-unified-menu .cl-menu-disclosure>.cl-menu-group{margin:0;padding:8px 12px 14px;border:0;border-radius:0;background:#f4f7ff}
+ .cl-menu-disclosure>.cl-menu-group>legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .cl-unified-menu .cl-menu-option{padding:12px!important;min-height:52px!important;gap:10px}.cl-menu-option span:last-child{font-size:1rem;line-height:1.35}
+ .cl-unified-menu .cl-menu-options{grid-template-columns:repeat(2,minmax(0,1fr))}.cl-unified-menu .cl-menu-options:has(.cl-menu-option:nth-child(5)){grid-template-columns:1fr}
+ .cl-unified-menu .suite-config,.cl-unified-menu .circle-session-settings{grid-template-columns:1fr;gap:10px}
+ .cl-unified-menu input[type=date]{box-sizing:border-box;min-width:0;width:100%;max-width:100%;min-height:48px;font:inherit;padding:12px}
+ .cl-unified-menu .suite-hero{padding:22px 18px}.cl-unified-menu .suite-hero h1{font-size:clamp(1.7rem,7vw,2.2rem);line-height:1.15}.cl-unified-menu .suite-panel{padding:18px 14px}
+ body[data-circle-layout]:not(.cl-task-running)>.container{padding:18px 14px;border-radius:22px}body[data-circle-layout] #screen-menu h1{font-size:1.55rem}
+ body[data-circle-layout] #screen-menu .circle-menu-fields>.grid{grid-template-columns:1fr;gap:10px}body[data-circle-layout] #screen-menu .circle-menu-fields>.grid>div{padding:8px}
+ body[data-circle-layout] #screen-menu .circle-session-settings{margin:0;gap:0}body[data-circle-layout] #screen-menu .cl-menu-disclosure{width:100%}
+ body[data-circle-layout].cl-task-running>.container{padding:10px;border-radius:20px}
+ .orientation-wide.cl-task-running .suite-main{padding:8px}.orientation-wide #orientation-game{padding:0;gap:8px;border:0}
+ .orientation-wide #orientation-game>.suite-panel{padding:12px 10px;gap:10px;border-radius:20px}
+ .orientation-wide #orientation-title{padding:14px 10px;font-size:clamp(1.35rem,5.7vw,1.65rem);border-radius:16px;line-height:1.25}
+ .orientation-wide #orientation-game #orientation-slots[data-kind=date],.orientation-wide #orientation-game #orientation-slots[data-kind=sequence]{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .orientation-wide #orientation-game #orientation-slots .suite-slot{padding:8px 4px;min-height:52px;gap:4px}
+ .orientation-wide #orientation-game #orientation-slots .suite-slot strong{font-size:1.08rem;line-height:1.2}.orientation-wide #orientation-game #orientation-slots .suite-slot span{font-size:.8rem}
+ .orientation-wide #orientation-game #orientation-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.orientation-wide #orientation-game #orientation-choices[data-count='1']{grid-template-columns:1fr;max-width:280px}
+ .orientation-wide #orientation-game #orientation-choices button{min-height:52px;padding:10px 7px;font-size:1.15rem;line-height:1.25}
+ .orientation-wide #orientation-game #orientation-status{font-size:1rem;line-height:1.35}.orientation-wide .suite-hud{padding-right:104px;gap:6px;min-height:44px;flex-wrap:wrap}.orientation-wide .suite-hud button{min-height:40px}
+ .orientation-wide #orientation-game #orientation-calendar{display:none}.orientation-wide #orientation-hint{font-size:1.05rem;padding:4px}
+ .orientation-wide .cl-assist-bar{top:14px;right:14px;bottom:auto}.orientation-wide #orientation-game #orientation-number-form label{font-size:1rem}
+}
+@media(max-height:650px){.orientation-wide #orientation-game>.suite-panel{gap:8px;padding:10px}.orientation-wide #orientation-title{padding:10px;font-size:1.4rem}.orientation-wide #orientation-game #orientation-slots .suite-slot{min-height:44px;padding:5px}.orientation-wide #orientation-game #orientation-choices button{min-height:48px;padding:7px}.orientation-wide #orientation-game #orientation-calendar{display:none}}
+@media(max-height:500px) and (min-width:600px){
+ .orientation-wide #orientation-game>.suite-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-content:center;align-items:center;gap:10px 20px}
+ .orientation-wide #orientation-title{grid-column:1/-1;grid-row:1;font-size:1.35rem;padding:10px}
+ .orientation-wide #orientation-slots{grid-column:1;grid-row:2}.orientation-wide #orientation-choices{grid-column:2;grid-row:2}.orientation-wide #orientation-hint{grid-column:1;grid-row:2;align-self:start}.orientation-wide #orientation-hint:not([hidden])+#orientation-slots{padding-top:45px}
+ .orientation-wide #orientation-game #orientation-slots[data-kind=sequence]{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .orientation-wide #orientation-game #orientation-status{grid-column:1/-1;grid-row:3;text-align:center;font-size:1rem}
+ .orientation-wide #orientation-game[data-numeric=true] #orientation-number-form{grid-column:1;grid-row:2/4}.orientation-wide #orientation-game[data-numeric=true] #orientation-status{grid-column:2;grid-row:2/4}
+}
