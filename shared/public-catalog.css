@@ -2606,3 +2606,7 @@ main,
 .pub-footer {
   max-inline-size: min(100%,1200px);
 }
+
+/* Outside the reading and tab order; used only to filter basic automated form fills. */
+.pub-form-trap{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+[data-mail-guard-status]:empty{display:none}

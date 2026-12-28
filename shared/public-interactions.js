@@ -12,12 +12,26 @@
   toggle.onclick=()=>{paused=!paused;sync();};section.querySelector('[data-carousel-prev]').onclick=()=>{paused=true;move(-1);sync();};section.querySelector('[data-carousel-next]').onclick=()=>{paused=true;move(1);sync();};
   section.addEventListener('pointerenter',()=>{hover=true;sync();});section.addEventListener('pointerleave',()=>{hover=false;sync();});section.addEventListener('focusin',()=>{focused=true;sync();});section.addEventListener('focusout',event=>{focused=section.contains(event.relatedTarget);sync();});track.addEventListener('pointerdown',()=>{paused=true;sync();});track.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();paused=true;move(event.key==='ArrowRight'?1:-1);sync();}});document.addEventListener('visibilitychange',sync);reduced?.addEventListener('change',()=>{if(reduced.matches)paused=true;sync();});window.addEventListener('pagehide',stop,{once:true});sync();
  }
- for(const form of document.querySelectorAll('[data-mail-form]'))form.addEventListener('submit',event=>{
-  event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form),review=form.dataset.mailForm==='review',clean=name=>String(data.get(name)||'').trim().replace(/[\r\n]+/g,' ');
+ // Local friction only: mailto is not a server-side antispam service.
+ for(const form of document.querySelectorAll('[data-mail-form]')){
+ const openedAt=Date.now();let lastPrepared=0;
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const status=form.querySelector('[data-mail-guard-status]'),fail=message=>{status.textContent=message;};
+  const data=new FormData(form);
+  if(String(data.get('website')||'').trim()){fail('Non è stato possibile preparare il messaggio. Ricarica la pagina e riprova.');return;}
+  if(Date.now()-openedAt<2000){fail('Attendi un momento, poi premi di nuovo il pulsante.');return;}
+  if(lastPrepared&&Date.now()-lastPrepared<30000){fail('Il messaggio è già pronto qui sotto. Puoi copiarlo o attendere 30 secondi per prepararne un altro.');return;}
+  if(!form.reportValidity())return;
+  const review=form.dataset.mailForm==='review',limits=review?{nomePubblico:60,email:254,commento:1000}:{nome:80,cognome:80,email:254,messaggio:1500};
+  if(Object.entries(limits).some(([name,max])=>String(data.get(name)||'').length>max)){fail('Il testo supera la lunghezza consentita. Accorcia i campi e riprova.');return;}
+  status.textContent='';
+  const clean=name=>String(data.get(name)||'').trim().replace(/[\r\n]+/g,' ');
   const subject=review?'CogniLab · Recensione proposta':'CogniLab · Richiesta di informazioni';
   const body=review?`Nome pubblico: ${clean('nomePubblico')}\nEmail privata: ${clean('email')}\nValutazione: ${clean('stelle')}/5\n\n${String(data.get('commento')||'').trim()}\n\nAutorizzo la pubblicazione di nome pubblico, voto e commento su CogniLab. Ho letto l’informativa privacy. Posso chiedere la rimozione al gestore.`:`Nome: ${clean('nome')}\nCognome: ${clean('cognome')}\nEmail di risposta: ${clean('email')}\n\n${String(data.get('messaggio')||'').trim()}\n\nHo letto l’informativa privacy di CogniLab.`;
-  const result=form.parentElement.querySelector('.pub-mail-result');result.hidden=false;result.querySelector('[data-mail-copy]').value=subject+'\n\n'+body;result.focus();window.location.href='mailto:enrico.ao@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  lastPrepared=Date.now();const result=form.parentElement.querySelector('.pub-mail-result');result.hidden=false;result.querySelector('[data-mail-copy]').value=subject+'\n\n'+body;result.focus();window.location.href='mailto:enrico.ao@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
  });
+ }
  for(const button of document.querySelectorAll('[data-copy-mail]'))button.onclick=async()=>{const host=button.closest('.pub-mail-result'),text=host.querySelector('[data-mail-copy]'),status=host.querySelector('[data-copy-status]');try{await navigator.clipboard.writeText(text.value);status.textContent='Testo copiato.';}catch{text.focus();text.select();status.textContent='Seleziona e copia il testo con i comandi del dispositivo.';}};
 })();
 
