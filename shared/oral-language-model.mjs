@@ -83,11 +83,11 @@ export function oralDeck(mode,level,material,count,random=Math.random){
   const available=mouthMovements.filter(m=>material==='tutti'||m.group===material),length=level==='base'?1:level==='intermedio'?2:3;
   bank=available.map((m,i)=>({id:'movimenti-'+material+'-'+level+'-'+i,steps:Array.from({length},(_,j)=>available[(i+j)%available.length]),text:'Imita i movimenti, uno alla volta.',kind:length===1?'Movimento singolo':length+' movimenti in sequenza'}));
  }else if(mode==='eloquio'){
-  const b=material==='suoni'?({base:['a','i','u','ma','pa','ta'],intermedio:['ma ma','pa pa','ta ta','la la','na na','fa fa'],avanzato:['ma pa','pa ta','ta ca','ma pa ta','pa ta ca','ba da ga']}[level]):material==='parole'?repetition.bisillabi[level]:({base:['Ciao.','Grazie.','Va bene.','Ho sete.','Ho fame.','Sì, grazie.'],intermedio:['Vorrei un bicchiere d’acqua.','Mi aiuti, per favore?','Ho bisogno di riposare.','Vorrei fare una pausa.','Sono qui con te.','Mi sento meglio.'],avanzato:['Buongiorno, come stai oggi?','Vorrei parlare con mia figlia.','Possiamo riprovare con più calma?','Oggi vorrei uscire a fare una passeggiata.','Puoi spiegarmi di nuovo che cosa devo fare?','Grazie per essere venuto a trovarmi.']}[level]);
+  const b=material==='suoni'?speechSounds[level]:material==='parole'?[...new Set([...repetition.bisillabi[level],...readingWords[level]])]:functionalPhrases[level];
   const expanded=material==='frasi'?[...new Set([...b,...functionalPhrases[level]])]:b;bank=items(expanded,'eloquio-'+material+'-'+level,material==='suoni'?'Suoni e sequenze':material==='parole'?'Parola':'Frase funzionale');
  }
  if(!bank?.length)throw Error('Nessuno stimolo disponibile per questa configurazione.');
- return ['denominazione','dialoghi','versi'].includes(mode)?uniqueDeck(bank,count,random,item=>mode==='denominazione'?item.image:item.id):cycleDeck(bank,count,random);
+ return ['denominazione','dialoghi','versi','eloquio'].includes(mode)?uniqueDeck(bank,count,random,item=>mode==='denominazione'?item.image:mode==='eloquio'?item.text.trim().toLocaleLowerCase('it-IT'):item.id):cycleDeck(bank,count,random);
 }
 export function readingChunks(text){const words=text.split(/\s+/);const size=words.length>8?3:1;const out=[];for(let i=0;i<words.length;i+=size)out.push(words.slice(i,i+size).join(' '));return out;}
 
@@ -114,3 +114,12 @@ repetition.bisillabi.avanzato.push(...["frutta", "spiga", "vetro", "torta", "cer
 repetition.sillabe.base.push(...["ba ba", "da da", "va va", "sa sa", "ca ca", "ga ga"]);
 repetition.sillabe.intermedio.push(...["la ma", "da ba", "ca ta", "sa fa", "ga da", "va fa"]);
 repetition.sillabe.avanzato.push(...["ca ta pa", "ga da ba", "sa fa va", "na la ma", "pa ca ta", "ba ga da"]);
+
+// Broad, balanced practice material. No clinical speech assessment is inferred.
+const syllableRows=['pa pe pi po pu','ta te ti to tu','ca che chi co cu','ba be bi bo bu','da de di do du','ga ghe ghi go gu','fa fe fi fo fu','va ve vi vo vu','sa se si so su','la le li lo lu','ma me mi mo mu','na ne ni no nu'].map(r=>r.split(' '));
+export const speechSounds={base:[...new Set(['a','e','i','o','u',...syllableRows.flat()])],intermedio:[],avanzato:[]};
+for(let r=0;r<syllableRows.length;r++)for(let v=0;v<5;v++){speechSounds.intermedio.push(syllableRows[r][v]+' '+syllableRows[(r+3)%12][(v+1)%5]);speechSounds.avanzato.push([syllableRows[r][v],syllableRows[(r+4)%12][(v+2)%5],syllableRows[(r+8)%12][(v+4)%5]].join(' '));}
+const animalNames=['mucca','pecora','cavallo','maiale','gallo','anatra','leone','asino','capra','oca','rana','gufo','corvo','ape'];
+const soundIndices=[2,3,4,5,6,7,16,17,18,19,20,21,22,23];
+for(let i=0;i<animalNames.length;i++){const text=animalNames[i];namingWords.push({id:'nome-animale-'+i,text,image:'sound:'+soundIndices[i],zipf:null,semantic:'È un animale.',phonemic:text.slice(0,2).toUpperCase(),frequency:'alta',frequencySource:'editoriale'});}
+for(const text of ['Casa','Palla','Gelato','Palloncino','Razzo','Pizza','Elefante'])namingWords.push({id:'nome-oggetto-'+text.toLowerCase(),text:text.toLowerCase(),image:'object:'+text,zipf:null,semantic:({Casa:'È un’abitazione.',Palla:'Si usa per giocare.',Gelato:'È un dolce freddo.',Palloncino:'Si gonfia con aria o gas.',Razzo:'È un mezzo che può viaggiare nello spazio.',Pizza:'È un alimento cotto al forno.',Elefante:'È un grande animale con la proboscide.'})[text],phonemic:text.slice(0,2).toUpperCase(),frequency:'alta',frequencySource:'editoriale'});

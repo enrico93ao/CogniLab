@@ -4,7 +4,7 @@
 
  const moveUsabilityLast=()=>{const css=document.querySelector('link[href="shared/exercise-usability.css?v=ux21"]');if(css)document.head.append(css);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',moveUsabilityLast,{once:true});else moveUsabilityLast();
 
- const guidanceScript=document.createElement('script');guidanceScript.src='shared/exercise-guidance.js?v=ux20';guidanceScript.async=false;document.head.append(guidanceScript);
+ const guidanceScript=document.createElement('script');guidanceScript.src='shared/exercise-guidance.js?v=language23';guidanceScript.async=false;document.head.append(guidanceScript);
  const clarityStyle=document.createElement('link');clarityStyle.rel='stylesheet';clarityStyle.href='shared/exercise-clarity.css?v=clarity37';document.head.append(clarityStyle);
  try{const uid=localStorage.getItem('cognilab.lastUser'),session=JSON.parse(sessionStorage.getItem('cognilab.session.'+uid)||'null'),plan=JSON.parse(sessionStorage.getItem('cognilab.plan.'+uid)||'null');window.CogniLabPresetPending=Boolean(session?.programId&&plan?.programId===session.programId&&decodeURIComponent(location.pathname.split('/').pop())===plan.files?.[plan.index]&&!new URLSearchParams(location.search).has('configure'));}catch{}
  if(window.CogniLabPresetPending){document.documentElement.classList.add('assigned-preparing');const style=document.createElement('style');style.textContent='html.assigned-preparing body>*{visibility:hidden!important}html.assigned-preparing [data-assigned-visible]{visibility:visible!important}';document.head.append(style);}

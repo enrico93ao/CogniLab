@@ -1,4 +1,4 @@
-import {MONTHS,SEASONS,season,temporalTasks,shuffle} from './training-model.mjs?v=ux20';
+import {MONTHS,SEASONS,season,temporalTasks,shuffle} from './training-model.mjs?v=language23';
 const el=id=>document.getElementById(id);const taskClock=new window.CogniLabTaskClock();
 const labels={weekday:'Giorno della settimana',day:'Giorno',month:'Mese',year:'Anno',season:'Stagione'};
 const weekdays=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];

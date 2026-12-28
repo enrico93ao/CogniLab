@@ -21,3 +21,5 @@
 }
 
 .oral-language[data-text-size='molto-grande'][data-oral-mode='bucco'] .oral-target{font-size:clamp(2rem,3.7vw,2.7rem)}
+
+.oral-language[data-oral-mode=dialoghi] .oral-context{font-size:clamp(1.5rem,3.8vw,2.4rem);line-height:1.45;color:#173b69;text-align:center;max-width:38ch}.oral-language[data-oral-mode=dialoghi] .oral-target:empty{display:none}.oral-language #oral-picture>.cl-object-photo{width:min(100%,var(--rehab-photo,320px));aspect-ratio:1}
