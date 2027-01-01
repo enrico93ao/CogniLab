@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {exercises} from '../../shared/exercise-catalog.mjs';
 import {areas,descriptions,areaFor,publicUpdated} from '../../shared/public-catalog-content.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const base='https://enrico93ao.github.io/CogniLab/';
+const base='https://cognilab365.it/';
 const catalogFile='catalogo-esercizi.html',authorFile='progetto-enrico-dalessandro.html';
 const context={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'shared/exercise-artwork.js'),'utf8'),context);
 const artwork=context.window.CogniLabExerciseArtwork;
@@ -87,3 +87,5 @@ const catalogUpdatedFiles=new Set(['index.html','catalogo-esercizi.html','proget
 const modifiedDate=url=>{const file=url===base?'index.html':url.slice(base.length);return ['index.html','catalogo-esercizi.html','professionisti.html'].includes(file)?'2026-12-22':newsArticles.find(a=>a.file===file)?.updated||(['privacy.html','cookie.html'].includes(file)?'2026-10-20':catalogUpdatedFiles.has(file)?'2026-10-28':['news.html','professionisti.html'].includes(file)?'2026-10-21':publicUpdated);};
 fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>`  <url><loc>${escape(url)}</loc><lastmod>${modifiedDate(url)}</lastmod></url>`).join('\n')+'\n</urlset>\n');
 console.log('Generated '+output.size+' public pages and a sitemap with '+urls.length+' public URLs.');
+
+fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n');
