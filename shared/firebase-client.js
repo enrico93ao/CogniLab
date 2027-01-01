@@ -30,7 +30,7 @@ export function friendlyError(error){
  if(code.includes('email-already-in-use'))return 'Questa email ha già un account. Scegli Accedi o recupera la password.';
  if(code.includes('weak-password'))return 'Scegli una password di almeno 6 caratteri.';
  if(code.includes('invalid-email'))return 'Inserisci un indirizzo email valido.';
- if(code.includes('unauthorized-domain'))return 'Il dominio enrico93ao.github.io deve essere autorizzato in Firebase Authentication.';
+ if(code.includes('unauthorized-domain'))return 'Questo dominio deve essere autorizzato in Firebase Authentication. Contatta il gestore della palestra.';
  if(code.includes('too-many-requests'))return 'Troppi tentativi. Attendi qualche minuto e riprova.';
  return 'Operazione non completata. Riprova oppure contatta il gestore della palestra.';
 }

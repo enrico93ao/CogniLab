@@ -5,7 +5,7 @@ import {createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordRe
 import {auth,authReady,friendlyError,accessModeReady} from './firebase-client.js';
 import {retryPending,pendingSummary,clearSyncedLocalData} from './progress-store.js';
 const registrationOpen=await accessModeReady;
-const HOME_URL='https://enrico93ao.github.io/CogniLab/esercizi.html';
+const HOME_URL=new URL('../esercizi.html',import.meta.url).href;
 const button=document.createElement('button');button.className='btn';button.textContent=registrationOpen?'Accedi / Registrati':'Accedi';
 const host=document.querySelector('.nav-right-cluster')||document.querySelector('.welcome-container');host?.append(button);
 const dialog=document.createElement('dialog');dialog.className='cl-account';
